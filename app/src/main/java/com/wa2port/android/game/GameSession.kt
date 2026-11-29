@@ -17,6 +17,8 @@ import com.wa2port.core.engine.SaveData
 import com.wa2port.core.engine.SkipMode
 import com.wa2port.core.engine.StageState
 import com.wa2port.core.engine.Wa2Engine
+import com.wa2port.core.text.SubtitlePlayer
+import com.wa2port.core.text.SubtitleStore
 import com.wa2port.core.text.TextLang
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -87,6 +89,20 @@ class GameSession(
     var ended by mutableStateOf(false)
         private set
     var toast by mutableStateOf<String?>(null)
+
+    /**
+     * Todokanai subtitles for passages that have audio but no message text (roll calls, radio, background
+     * chatter): started by the SE / voice the track names, timed on the wall clock like the PC patch.
+     */
+    private val subtitles = SubtitlePlayer(
+        runCatching { engine.assets.subtitles()?.let(SubtitleStore::parse) }.getOrNull() ?: SubtitleStore.EMPTY,
+    )
+
+    /** Subtitle text to draw over the stage right now, or null. */
+    var subtitle by mutableStateOf<String?>(null)
+        private set
+
+    private fun clockMs(): Long = System.nanoTime() / 1_000_000
     /** Pending 「撤销 Undo」 offer (after an in-session load or a quick save), or null. */
     var undoAction by mutableStateOf<UndoAction?>(null)
     var paused = false
@@ -132,6 +148,8 @@ class GameSession(
     }
 
     private fun resetUi() {
+        subtitles.stop()
+        subtitle = null
         lastLine = null
         line = null
         page = emptyList()
@@ -159,6 +177,8 @@ class GameSession(
 
     /** One frame: input-derived modes → engine.update → events → UI state → typewriter. */
     fun tick(dtMs: Long) {
+        // Subtitles follow the audio, which keeps playing behind menus; they are just not drawn there.
+        subtitle = if (overlay != Overlay.NONE || movie != null || ended) null else subtitles.current(clockMs())
         if (paused || overlay != Overlay.NONE || movie != null || ended) return
         val s = settings()
         applySkip(s)
@@ -210,7 +230,14 @@ class GameSession(
             when (e) {
                 is EngineEvent.PlayMovie -> movie = e.stem
                 EngineEvent.GameEnded -> ended = true
-                is EngineEvent.PlayVoice -> if (!skipping) audio.handle(e)
+                is EngineEvent.PlayVoice -> if (!skipping) {
+                    subtitles.onVoice(engine.scene, e.voice.file, clockMs())
+                    audio.handle(e)
+                }
+                is EngineEvent.PlaySe -> {
+                    if (!skipping) subtitles.onSe(engine.scene, e.name, clockMs())
+                    audio.handle(e)
+                }
                 else -> audio.handle(e)
             }
         }
@@ -235,6 +262,7 @@ class GameSession(
 
     private fun onNewLine(cl: DialogueLine?) {
         line = cl
+        cl?.let { subtitles.onLine(it.ref.scene, it.ref.lineNo) }
         if (cl == null) {
             plan = null
             page = emptyList()

@@ -38,6 +38,13 @@ class Wa2Assets(val root: File) : Closeable {
 
     private fun en(): KcapArchive? = if (english) enPak else null
 
+    /**
+     * Raw `todokanai/subtitles` of the English subtitle patch (timed lines for audio-only passages),
+     * or null when absent or when the English overlay is off.
+     */
+    fun subtitles(): ByteArray? =
+        if (english) looseDir("todokanai")["subtitles"]?.takeIf { it.isFile }?.readBytes() else null
+
     /** True when this directory looks like a WA2 install (has at least the JP or CN scenario archive). */
     val isValid: Boolean get() = file("script.pak") != null || file("ck-gal.pak") != null
 

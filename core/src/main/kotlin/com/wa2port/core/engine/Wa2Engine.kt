@@ -274,7 +274,11 @@ class Wa2Engine(
 
     private fun ret(v: Int = 0) = CallOutcome.Ret(Value.I(v))
 
+    /** Debug/test hook: sees every engine call (`scene`, opcode, function name, arguments) before it runs. */
+    var opTrace: ((String, Int, String?, List<Value>) -> Unit)? = null
+
     override fun call(vm: LscrVm, op: Int, spec: FuncSpec?, args: List<Value>, resume: Value?): CallOutcome {
+        if (resume == null) opTrace?.invoke(scene, op, spec?.name, args)
         when (op) {
             // ---- messages
             130, 131, 133 -> { // SetMessage / SetMessageE / SetMessage2 (text, lineNo, flag)
@@ -320,6 +324,7 @@ class Wa2Engine(
             138 -> { // VV(char, 256, 0, 0, line)
                 val ch = int(args, 0)
                 val line = int(args, 4)
+                flushPendingVoice()
                 pendingVoice = voiceRef(voiceScene, line, ch)
                 return ret()
             }
@@ -327,6 +332,7 @@ class Wa2Engine(
                 val ch = int(args, 0)
                 val line = int(args, 1)
                 val sc = int(args, 2).takeIf { it > 0 } ?: voiceScene
+                flushPendingVoice()
                 pendingVoice = voiceRef(sc, line, ch)
                 return ret()
             }
@@ -488,13 +494,15 @@ class Wa2Engine(
             // ---- timing
             194, 236 -> { // Wait(frames, ?, ?)
                 if (resume != null) return ret()
+                flushPendingVoice()
                 val ms = Stage.framesToMs(int(args, 0))
                 if (ms <= 0 || skipping) return ret()
                 return CallOutcome.Block(WaitState.Until(nowMs + ms))
             }
             195 -> { timerBase = nowMs; return ret() }
-            196 -> {
+            196 -> { // WaitTimer(ms since StartTimer)
                 if (resume != null) return ret()
+                flushPendingVoice()
                 val target = timerBase + int(args, 0)
                 if (nowMs >= target || skipping) return ret()
                 return CallOutcome.Block(WaitState.Until(target))
@@ -566,6 +574,17 @@ class Wa2Engine(
 
     private fun layer(slot: Int, f: (BmpLayer) -> BmpLayer) {
         setStage { s -> s.copy(layers = s.layers.map { if (it.slot == slot) f(it) else it }) }
+    }
+
+    /**
+     * Plays a voice that no message picked up. `VV` / `VX` normally precede the `SetMessage` they
+     * belong to, and the voice then starts with that line. Timed, text-less passages instead run
+     * `VV → WaitTimer → VV → WaitTimer …` (background chatter, roll calls, radio): there the voice
+     * must start at the wait, or the next `VV` would silently replace it.
+     */
+    private fun flushPendingVoice() {
+        pendingVoice?.let { events += EngineEvent.PlayVoice(it) }
+        pendingVoice = null
     }
 
     private fun voiceRef(sceneId: Int, line: Int, ch: Int): VoiceRef? {

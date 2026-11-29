@@ -559,6 +559,22 @@ fun GameScreen(vm: AppViewModel, session: GameSession) {
             }
         }
 
+        // Subtitles of audio-only passages (PC patch: white, centred, near the top of the picture).
+        session.subtitle?.let { sub ->
+            val k = settings.textScaleFactor
+            androidx.compose.material3.Text(
+                sub, color = Color.White, fontSize = (17f * k).sp, lineHeight = (23f * k).sp,
+                fontWeight = androidx.compose.ui.text.font.FontWeight.Medium,
+                textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                style = androidx.compose.ui.text.TextStyle(
+                    shadow = androidx.compose.ui.graphics.Shadow(Color.Black, Offset(0f, 2f), 6f),
+                ),
+                modifier = Modifier.align(Alignment.TopCenter)
+                    .padding(top = g.stage.top.dp + 64.dp, start = 16.dp, end = 16.dp)
+                    .background(Color(0x99000000), RoundedCornerShape(8.dp)).padding(horizontal = 14.dp, vertical = 6.dp),
+            )
+        }
+
         // Toasts stay visible above overlays and the AI sheet (e.g. "Saved", persona switched).
         session.toast?.let {
             val toastPos = if (g.portrait) {

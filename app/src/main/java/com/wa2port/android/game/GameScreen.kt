@@ -105,7 +105,7 @@ fun GameScreen(vm: AppViewModel, session: GameSession) {
             }
             if (failure != null) {
                 Log.e(TAG, "engine failure", failure)
-                vm.error = "引擎错误 Engine error: ${failure.message ?: failure.javaClass.simpleName}"
+                vm.error = "Engine error: ${failure.message ?: failure.javaClass.simpleName}"
                 vm.exitToTitle()
                 break
             }
@@ -199,7 +199,7 @@ fun GameScreen(vm: AppViewModel, session: GameSession) {
     // the bottom thumb bar (the deck rim keeps only 🔊 重听); landscape NOVEL: no rim pills. Landscape
     // ADV windows carry the `[✨ AI解读]` rim pill instead. `session.line` is also the newest NOVEL page
     // line; `AiLearningController.open` toasts and returns on a line without Japanese text.
-    val aiAction = if (QuickBarLayout.showsAiKey(isNovelMode, isPortrait)) {
+    val aiAction = if (com.wa2port.android.Features.AI && QuickBarLayout.showsAiKey(isNovelMode, isPortrait)) {
         QuickAction("✨ AI", vm.ai.breakdown != null, shortLabel = "✨AI", onClick = act {
             val l = session.line
             if (l != null) vm.ai.open(session, l, null, session.overlay) else session.toast = "没有可解析的台词 No line"
@@ -217,14 +217,14 @@ fun GameScreen(vm: AppViewModel, session: GameSession) {
     val rightActions = buildList {
         if (aiAction != null) add(aiAction)
         // 2-state core learner toggle: 日本語 ⇄ 中/日双语 (single 中文 lives in MENU Quick Controls).
-        add(
+        if (com.wa2port.android.Features.BILINGUAL) add(
             QuickAction(
-                label = "日⇄双",
+                label = "JP⇄Both",
                 active = settings.lang == DisplayLang.BOTH,
                 onClick = act {
                     val nextLang = settings.lang.toggleJpBoth()
                     vm.updateSettings { it.copy(lang = nextLang) }
-                    session.toast = if (nextLang == DisplayLang.BOTH) "语言: 中/日双语 Bilingual" else "语言: 日本語 Japanese"
+                    session.toast = if (nextLang == DisplayLang.BOTH) "Language: Chinese + Japanese" else "Language: Japanese"
                 },
             ),
         )
@@ -234,7 +234,7 @@ fun GameScreen(vm: AppViewModel, session: GameSession) {
             // glyphs instead (`QuickBarLayout.fitScale`), never clips.
             add(QuickAction("Q.SAVE", false, onClick = act { scope.launch { session.quickSave() } }))
         } else {
-            add(QuickAction("结束回想", false, shortLabel = "退出", onClick = act { vm.exitToTitle() }))
+            add(QuickAction("Exit replay", false, shortLabel = "Exit", onClick = act { vm.exitToTitle() }))
         }
         add(QuickAction("MENU", false, onClick = act { session.overlay = Overlay.MENU }))
     }
@@ -477,21 +477,21 @@ fun GameScreen(vm: AppViewModel, session: GameSession) {
                     painter, entries, session::resolve, settings.lang, settings.textScaleFactor,
                     onReplay = { ref -> ref.voice?.let { session.audio.replayVoice(it) } },
                     onClose = { session.overlay = Overlay.NONE },
-                    onAi = { ref -> vm.ai.open(session, session.resolve(ref), null, Overlay.BACKLOG) },
+                    onAi = if (com.wa2port.android.Features.AI) { ref -> vm.ai.open(session, session.resolve(ref), null, Overlay.BACKLOG) } else null,
                 )
             }
             Overlay.SAVE -> {
                 val thumb = remember { SaveStore.encodeThumbnail(handle.captureThumbnail()) }
                 Box(Modifier.fillMaxSize().background(Wa2Colors.Night)) {
                     SaveLoadPanel(SaveLoadMode.SAVE, vm.saves, settings.lang, onPick = { slot ->
-                        session.toast = if (session.saveTo(slot, thumb)) "已保存 Saved" else "存档失败 Save failed"
+                        session.toast = if (session.saveTo(slot, thumb)) "Saved" else "Save failed"
                     }, onClose = { session.overlay = Overlay.NONE })
                 }
             }
             Overlay.LOAD -> Box(Modifier.fillMaxSize().background(Wa2Colors.Night)) {
                 SaveLoadPanel(SaveLoadMode.LOAD, vm.saves, settings.lang, onPick = { slot ->
                     // Success shows the 「已读取存档 · 撤销 Undo」 pill (plain toast when nothing to undo).
-                    if (!session.loadFrom(slot)) session.toast = "读档失败 Load failed" else if (session.undoAction == null) session.toast = "已读取 Loaded"
+                    if (!session.loadFrom(slot)) session.toast = "Load failed" else if (session.undoAction == null) session.toast = "Loaded"
                 }, onClose = { session.overlay = Overlay.NONE })
             }
             Overlay.CONFIG -> Box(Modifier.fillMaxSize().background(Wa2Colors.Night)) {
@@ -555,7 +555,7 @@ fun GameScreen(vm: AppViewModel, session: GameSession) {
                         .clickable { scope.launch { undo.perform() } }
                         .padding(horizontal = 14.dp),
                     contentAlignment = Alignment.Center,
-                ) { Text("撤销 Undo", color = Wa2Colors.Accent, fontSize = 14.sp) }
+                ) { Text("Undo", color = Wa2Colors.Accent, fontSize = 14.sp) }
             }
         }
 
@@ -621,7 +621,7 @@ private fun tryAiTap(vm: AppViewModel, session: GameSession, advHit: AdvHitBox, 
     val s = vm.settings
     val line = session.line ?: return false
     val novel = s.windowMode == WindowMode.NOVEL || session.stage.novelMode
-    if (!s.aiTapToAnalyze || novel || session.windowHidden || session.choices.isNotEmpty() || !session.revealDone) return false
+    if (!com.wa2port.android.Features.AI || !s.aiTapToAnalyze || novel || session.windowHidden || session.choices.isNotEmpty() || !session.revealDone) return false
     if (session.skipToggle || session.autoMode || session.overlay != Overlay.NONE || vm.ai.breakdown != null) return false
     // The hit box must belong to this very line (never map a stale box onto a new line).
     if (advHit.jp?.rich !== line.jp) return false

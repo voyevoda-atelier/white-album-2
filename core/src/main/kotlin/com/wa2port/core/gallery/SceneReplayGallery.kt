@@ -6,8 +6,8 @@ import java.util.Locale
 
 /** Chapter filter for Scene Replay (`WA2.exe` `0x42e300`, `.data 0x4c1bf0`). */
 enum class ReplayCategory(val id: Int, val label: String) {
-    IC(0, "IC 序章"),
-    CC(1, "CC 终章"),
+    IC(0, "IC"),
+    CC(1, "CC"),
     CODA(2, "Coda"),
 }
 
@@ -36,6 +36,9 @@ data class SceneReplayEntry(
     val titleJp: String,
     val titleCn: String,
 ) {
+    /** Heroine name romanised for the English UI (family name first, as the English patch writes it). */
+    val heroineEn: String get() = HEROINE_EN[heroineJp] ?: heroineJp
+
     /** Pre-baked 272×160 thumbnail filename in `grp.pak` / `IC/grp.pak` (`tv%06d.tga`). */
     val thumbFile: String get() = "tv%06d.tga".format(Locale.ROOT, thumbCgId)
 
@@ -197,3 +200,11 @@ object SceneReplayGallery {
     /** Looks up a replay entry by its 1-based [slotNumber] (`1..24`). */
     fun bySlot(slotNumber: Int): SceneReplayEntry? = entries.getOrNull(slotNumber - 1)
 }
+
+private val HEROINE_EN = mapOf(
+    "冬馬かずさ" to "Touma Kazusa",
+    "小木曽雪菜" to "Ogiso Setsuna",
+    "和泉千晶" to "Izumi Chiaki",
+    "杉浦小春" to "Sugiura Koharu",
+    "風岡麻理" to "Kazaoka Mari",
+)

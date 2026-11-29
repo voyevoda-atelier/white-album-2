@@ -62,9 +62,9 @@ private const val REPLAY_CACHE_BUDGET_BYTES = 48 * 1024 * 1024
 
 /** Filter tabs for the 24-slot Scene Replay screen (`WA2.exe` `.data 0x4c1bf0`). */
 enum class ReplayFilter(val label: String, val category: ReplayCategory?) {
-    ALL("全部 All (24)", null),
-    IC("IC 序章 (1)", ReplayCategory.IC),
-    CC("CC 终章 (13)", ReplayCategory.CC),
+    ALL("All (24)", null),
+    IC("IC (1)", ReplayCategory.IC),
+    CC("CC (13)", ReplayCategory.CC),
     CODA("Coda (10)", ReplayCategory.CODA),
 }
 
@@ -72,7 +72,7 @@ enum class ReplayFilter(val label: String, val category: ReplayCategory?) {
  * Full-screen Scene Replay (`场景回想 Scene Replay` / `回想モード`) wired to [AppViewModel].
  *
  * Renders the 24 replay cards from `WA2.exe` `.data 0x4c1bf0` using pre-baked `tv%06d.tga`
- * (`272×160`) thumbnails from `grp.pak` / `IC/grp.pak`, with chapter filters, `解锁全部 Show All`
+ * (`272×160`) thumbnails from `grp.pak` / `IC/grp.pak`, with chapter filters, `Show All`
  * toggle, bilingual heroine & scene titles (`CN` + `JP`), and launches `9999.bnr` (`GetReplayMode` = `1..24`)
  * via [AppViewModel.startReplay].
  */
@@ -85,8 +85,8 @@ fun SceneReplayScreen(
     if (root == null) {
         Box(Modifier.fillMaxSize().background(Wa2Colors.Night), contentAlignment = Alignment.Center) {
             Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text("未找到游戏资源 Assets not found", color = Wa2Colors.Text, fontSize = 16.sp)
-                MenuButton("返回 Back", onClick = onClose)
+                Text("Game data not found", color = Wa2Colors.Text, fontSize = 16.sp)
+                MenuButton("Back", onClick = onClose)
             }
         }
         return
@@ -117,7 +117,7 @@ fun SceneReplayScreen(
     )
 }
 
-/** [showAll] = `解锁全部 Show All` (persisted as `Settings.galleryShowAll`, off by default). */
+/** [showAll] = `Show All` (persisted as `Settings.galleryShowAll`, off by default). */
 @Composable
 private fun SceneReplayContent(
     assets: Wa2Assets,
@@ -151,7 +151,7 @@ private fun SceneReplayContent(
             val titleBlock: @Composable (Modifier) -> Unit = { m ->
                 Column(m) {
                     Text(
-                        "场景回想  Scene Replay  ·  回想モード",
+                        "Scene Replay",
                         color = Wa2Colors.Text,
                         fontSize = 20.sp,
                         fontWeight = FontWeight.Medium,
@@ -159,7 +159,7 @@ private fun SceneReplayContent(
                         overflow = if (compact) TextOverflow.Ellipsis else TextOverflow.Clip,
                     )
                     Text(
-                        "已解锁 $unlockedCount / ${allEntries.size} 幕  ·  当前分类 ${visibleEntries.size} 幕",
+                        "Unlocked $unlockedCount / ${allEntries.size}  ·  ${visibleEntries.size} listed",
                         color = Wa2Colors.TextDim,
                         fontSize = 12.sp,
                     )
@@ -182,7 +182,7 @@ private fun SceneReplayContent(
                     ) {
                         ReplayFilter.entries.forEach { tab -> ReplayTab(tab.label, filter == tab) { filter = tab } }
                     }
-                    ReplayShowAllPill(showAll, if (showAll) "解锁全部 ON" else "解锁全部 OFF") { onShowAllChange(!showAll) }
+                    ReplayShowAllPill(showAll, if (showAll) "Show all ON" else "Show all OFF") { onShowAllChange(!showAll) }
                 }
             } else {
                 // ---- Top bar
@@ -193,7 +193,7 @@ private fun SceneReplayContent(
                 ) {
                     titleBlock(Modifier.weight(1f))
                     ReplayFilter.entries.forEach { tab -> ReplayTab(tab.label, filter == tab) { filter = tab } }
-                    ReplayShowAllPill(showAll, if (showAll) "解锁全部 Show All: ON" else "解锁全部 Show All: OFF") { onShowAllChange(!showAll) }
+                    ReplayShowAllPill(showAll, if (showAll) "Show All: ON" else "Show All: OFF") { onShowAllChange(!showAll) }
                     CloseButton(onClose)
                 }
             }
@@ -247,7 +247,7 @@ private fun ReplayTab(label: String, active: Boolean, onClick: () -> Unit) {
     }
 }
 
-/** `解锁全部 Show All` toggle pill of the top bar. */
+/** `Show All` toggle pill of the top bar. */
 @Composable
 private fun ReplayShowAllPill(showAll: Boolean, label: String, onClick: () -> Unit) {
     val toggleShape = RoundedCornerShape(8.dp)
@@ -324,7 +324,7 @@ private fun ReplayCard(
             } else if (!unlocked) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     Text("LOCKED", color = Wa2Colors.TextDim, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
-                    Text("未解锁", color = Wa2Colors.TextDim.copy(alpha = 0.7f), fontSize = 11.sp)
+                    Text("Locked", color = Wa2Colors.TextDim.copy(alpha = 0.7f), fontSize = 11.sp)
                 }
             } else {
                 Text("Loading…", color = Wa2Colors.TextDim, fontSize = 12.sp)
@@ -355,7 +355,7 @@ private fun ReplayCard(
                     .padding(horizontal = 7.dp, vertical = 2.dp),
             ) {
                 Text(
-                    if (lang == DisplayLang.JP) entry.heroineJp else entry.heroineCn,
+                    entry.heroineEn,
                     color = Wa2Colors.Name,
                     fontSize = 10.sp,
                     fontWeight = FontWeight.Medium,
@@ -372,7 +372,7 @@ private fun ReplayCard(
         ) {
             if (!unlocked) {
                 Text(
-                    "？？？（未解锁场景）",
+                    "??? (Locked scene)",
                     color = Wa2Colors.TextDim,
                     fontSize = 13.sp,
                     maxLines = 1,
@@ -386,16 +386,16 @@ private fun ReplayCard(
             } else {
                 when (lang) {
                     DisplayLang.CN -> {
-                        Text(entry.titleCn, color = Wa2Colors.Text, fontSize = 13.sp, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        Text(entry.heroineCn, color = Wa2Colors.TextDim, fontSize = 11.sp, maxLines = 1)
+                        Text(entry.titleJp, color = Wa2Colors.Text, fontSize = 13.sp, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text(entry.heroineEn, color = Wa2Colors.TextDim, fontSize = 11.sp, maxLines = 1)
                     }
                     DisplayLang.JP -> {
                         Text(entry.titleJp, color = Wa2Colors.Text, fontSize = 13.sp, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        Text(entry.heroineJp, color = Wa2Colors.TextDim, fontSize = 11.sp, maxLines = 1)
+                        Text(entry.heroineEn, color = Wa2Colors.TextDim, fontSize = 11.sp, maxLines = 1)
                     }
                     DisplayLang.BOTH -> {
-                        Text(entry.titleCn, color = Wa2Colors.Text, fontSize = 13.sp, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        Text(entry.titleJp, color = Wa2Colors.TextDim, fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text(entry.titleJp, color = Wa2Colors.Text, fontSize = 13.sp, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text(entry.heroineEn, color = Wa2Colors.TextDim, fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
                 }
             }

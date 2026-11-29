@@ -57,7 +57,7 @@ import java.util.Locale
 
 /** Filter tabs for the 63-track BGM Gallery (`WA2.exe` `.data 0x4c1dd0`). */
 enum class BgmFilter(val label: String, val page: BgmPage?) {
-    ALL("全部 All (63)", null),
+    ALL("All (63)", null),
     PAGE_1("Page 1 · IC (31)", BgmPage.PAGE_1),
     PAGE_2("Page 2 · CC/Coda (32)", BgmPage.PAGE_2),
 }
@@ -67,7 +67,7 @@ enum class BgmFilter(val label: String, val page: BgmPage?) {
  *
  * Displays all 63 tracks from `WA2.exe` `.data 0x4c1dd0` in exact display order with title and
  * composer/singer credits, `BGM_%03d` and `Intro+Loop (_A+_B)` vs `Single` badges, page filter tabs,
- * `解锁全部 Show All` toggle, and transport controls (`⏮`, `▶/⏸`, `⏹`, `⏭`) backed by [AudioEngine].
+ * `Show All` toggle, and transport controls (`⏮`, `▶/⏸`, `⏹`, `⏭`) backed by [AudioEngine].
  */
 @Composable
 fun BgmGalleryScreen(
@@ -78,8 +78,8 @@ fun BgmGalleryScreen(
     if (root == null) {
         Box(Modifier.fillMaxSize().background(Wa2Colors.Night), contentAlignment = Alignment.Center) {
             Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text("未找到游戏资源 Assets not found", color = Wa2Colors.Text, fontSize = 16.sp)
-                MenuButton("返回 Back", onClick = onClose)
+                Text("Game data not found", color = Wa2Colors.Text, fontSize = 16.sp)
+                MenuButton("Back", onClick = onClose)
             }
         }
         return
@@ -125,7 +125,7 @@ fun BgmGalleryScreen(
     )
 }
 
-/** [showAll] = `解锁全部 Show All` (persisted as `Settings.galleryShowAll`, off by default). */
+/** [showAll] = `Show All` (persisted as `Settings.galleryShowAll`, off by default). */
 @Composable
 private fun BgmGalleryContent(
     assets: Wa2Assets,
@@ -207,7 +207,7 @@ private fun BgmGalleryContent(
         val titleBlock: @Composable (Modifier) -> Unit = { m ->
             Column(m) {
                 Text(
-                    "音乐鉴赏  BGM Gallery  ·  音楽モード",
+                    "BGM Gallery",
                     color = Wa2Colors.Text,
                     fontSize = 20.sp,
                     fontWeight = FontWeight.Medium,
@@ -215,7 +215,7 @@ private fun BgmGalleryContent(
                     overflow = if (compact) TextOverflow.Ellipsis else TextOverflow.Clip,
                 )
                 Text(
-                    "已解锁 $unlockedCount / ${allTracks.size} 曲  ·  当前列表 ${visibleTracks.size} 曲",
+                    "Unlocked $unlockedCount / ${allTracks.size}  ·  ${visibleTracks.size} listed",
                     color = Wa2Colors.TextDim,
                     fontSize = 12.sp,
                 )
@@ -238,7 +238,7 @@ private fun BgmGalleryContent(
                 ) {
                     BgmFilter.entries.forEach { tab -> BgmTab(tab.label, filter == tab) { filter = tab } }
                 }
-                BgmShowAllPill(showAll, if (showAll) "解锁全部 ON" else "解锁全部 OFF") { onShowAllChange(!showAll) }
+                BgmShowAllPill(showAll, if (showAll) "Show all ON" else "Show all OFF") { onShowAllChange(!showAll) }
             }
         } else {
             // ---- Top bar
@@ -249,7 +249,7 @@ private fun BgmGalleryContent(
             ) {
                 titleBlock(Modifier.weight(1f))
                 BgmFilter.entries.forEach { tab -> BgmTab(tab.label, filter == tab) { filter = tab } }
-                BgmShowAllPill(showAll, if (showAll) "解锁全部 Show All: ON" else "解锁全部 Show All: OFF") { onShowAllChange(!showAll) }
+                BgmShowAllPill(showAll, if (showAll) "Show All: ON" else "Show All: OFF") { onShowAllChange(!showAll) }
                 CloseButton(onClose)
             }
         }
@@ -309,7 +309,7 @@ private fun BgmGalleryContent(
                     // Track title & credits
                     Column(Modifier.weight(1f)) {
                         Text(
-                            if (unlocked) entry.titleJp else "？？？（未解锁 Locked）",
+                            if (unlocked) entry.titleJp else "??? (Locked)",
                             color = if (unlocked) Wa2Colors.Text else Wa2Colors.TextDim,
                             fontSize = 15.sp,
                             fontWeight = if (active) FontWeight.SemiBold else FontWeight.Normal,
@@ -317,7 +317,7 @@ private fun BgmGalleryContent(
                             overflow = TextOverflow.Ellipsis,
                         )
                         Text(
-                            if (unlocked) entry.creditsJp else "在游戏正篇中播放该曲目后自动解锁",
+                            if (unlocked) creditsEn(entry.creditsJp) else "Unlocks once the track plays in the story",
                             color = Wa2Colors.TextDim,
                             fontSize = 12.sp,
                             maxLines = 1,
@@ -334,7 +334,7 @@ private fun BgmGalleryContent(
                             fontWeight = FontWeight.Medium,
                         )
                         Text(
-                            if (hasIntro) "A→B 无缝循环" else "单曲循环 Loop",
+                            if (hasIntro) "A→B seamless loop" else "Loop",
                             color = Wa2Colors.TextDim.copy(alpha = 0.8f),
                             fontSize = 10.sp,
                         )
@@ -351,10 +351,10 @@ private fun BgmGalleryContent(
             Column(m) {
                 Text(
                     if (activeEntry != null && isPlaying) {
-                        val stateTag = if (isPaused) "已暂停 Paused" else "正在播放 Now Playing"
+                        val stateTag = if (isPaused) "Paused" else "Now Playing"
                         "$stateTag  ·  #%02d  %s".format(Locale.ROOT, activeEntry.slotNumber, activeEntry.titleJp)
                     } else {
-                        "未播放 Stopped  ·  点击任意曲目开始欣赏 Tap any track to play"
+                        "Stopped  ·  Tap any track to play"
                     },
                     color = if (activeEntry != null && isPlaying) Wa2Colors.Accent else Wa2Colors.Text,
                     fontSize = 14.sp,
@@ -363,7 +363,7 @@ private fun BgmGalleryContent(
                     overflow = TextOverflow.Ellipsis,
                 )
                 Text(
-                    activeEntry?.creditsJp ?: "支持原版 BGM_nnn_A 前奏 → BGM_nnn_B 无缝循环播放",
+                    activeEntry?.creditsJp?.let(::creditsEn) ?: "Plays the original BGM_nnn_A intro, then loops BGM_nnn_B seamlessly",
                     color = Wa2Colors.TextDim,
                     fontSize = 11.sp,
                     maxLines = 1,
@@ -384,20 +384,20 @@ private fun BgmGalleryContent(
             ) {
                 statusText(Modifier.fillMaxWidth())
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    CompactTransportPill("⏮", "上一曲", Modifier.weight(1f), onClick = { stepTrack(-1) })
+                    CompactTransportPill("⏮", "Prev", Modifier.weight(1f), onClick = { stepTrack(-1) })
                     CompactTransportPill(
                         icon = if (isPlaying && !isPaused) "⏸" else "▶",
                         caption = when {
-                            !isPlaying -> "播放"
-                            isPaused -> "继续"
-                            else -> "暂停"
+                            !isPlaying -> "Play"
+                            isPaused -> "Resume"
+                            else -> "Pause"
                         },
                         modifier = Modifier.weight(1f),
                         highlighted = isPlaying && !isPaused,
                         onClick = ::togglePlayPause,
                     )
-                    CompactTransportPill("⏹", "停止", Modifier.weight(1f), onClick = ::stopPlayback)
-                    CompactTransportPill("⏭", "下一曲", Modifier.weight(1f), onClick = { stepTrack(+1) })
+                    CompactTransportPill("⏹", "Stop", Modifier.weight(1f), onClick = ::stopPlayback)
+                    CompactTransportPill("⏭", "Next", Modifier.weight(1f), onClick = { stepTrack(+1) })
                 }
             }
         } else {
@@ -413,18 +413,18 @@ private fun BgmGalleryContent(
             ) {
                 statusText(Modifier.weight(1f))
 
-                TransportPill("⏮ 上一曲", onClick = { stepTrack(-1) })
+                TransportPill("⏮ Prev", onClick = { stepTrack(-1) })
                 TransportPill(
                     label = when {
-                        !isPlaying -> "▶ 播放 Play"
-                        isPaused -> "▶ 继续 Resume"
-                        else -> "⏸ 暂停 Pause"
+                        !isPlaying -> "▶ Play"
+                        isPaused -> "▶ Resume"
+                        else -> "⏸ Pause"
                     },
                     highlighted = isPlaying && !isPaused,
                     onClick = ::togglePlayPause,
                 )
-                TransportPill("⏹ 停止 Stop", onClick = ::stopPlayback)
-                TransportPill("⏭ 下一曲", onClick = { stepTrack(+1) })
+                TransportPill("⏹ Stop", onClick = ::stopPlayback)
+                TransportPill("⏭ Next", onClick = { stepTrack(+1) })
             }
         }
     }
@@ -453,7 +453,7 @@ private fun BgmTab(label: String, active: Boolean, onClick: () -> Unit) {
     }
 }
 
-/** `解锁全部 Show All` toggle pill of the top bar. */
+/** `Show All` toggle pill of the top bar. */
 @Composable
 private fun BgmShowAllPill(showAll: Boolean, label: String, onClick: () -> Unit) {
     val toggleShape = RoundedCornerShape(8.dp)
@@ -526,3 +526,12 @@ private fun TransportPill(
         )
     }
 }
+
+/** Track credits with the role labels in English (names stay as the game writes them). */
+private fun creditsEn(credits: String): String = credits
+    .replace("作曲・編曲", "Music & arrangement")
+    .replace("作詞", "Lyrics")
+    .replace("作曲", "Music")
+    .replace("編曲", "Arrangement")
+    .replace(Regex("(^|/ )歌："), "$1Vocals：")
+    .replace("：", ": ")

@@ -1,10 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <!-- AI learning (Gemini API / Vertex AI / custom proxy). -->
-    <uses-permission android:name="android.permission.INTERNET" />
-    <!-- In-app update: hand the downloaded APK to the system package installer. -->
-    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+    <!-- Offline build: no INTERNET / REQUEST_INSTALL_PACKAGES (AI learning and self-update are off, see Features.kt). -->
 
     <queries>
         <intent>

@@ -105,7 +105,7 @@ fun MoviePlayer(
                 complete()
             }
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Text("影片无法播放 / ムービーを再生できません", color = Color.White, fontSize = 18.sp, textAlign = TextAlign.Center)
+                Text("This movie cannot be played", color = Color.White, fontSize = 18.sp, textAlign = TextAlign.Center)
                 Text(
                     "Movie \"$stem\" unavailable — place $stem.mp4 next to the game files to enable it.",
                     color = Color(0xFFAAAAAA), fontSize = 13.sp, textAlign = TextAlign.Center,

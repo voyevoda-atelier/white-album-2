@@ -197,7 +197,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                 if (!AssetLocator.isValid(dest)) {
                     importProgress = result.copy(
                         phase = ImportProgress.Phase.FAILED,
-                        message = "复制完成，但未找到 script.pak / ck-gal.pak。请选择游戏根目录。Copied, but no script.pak/ck-gal.pak found — pick the game's root folder.",
+                        message = "Copied, but no script.pak was found. Pick the game's root folder.",
                     )
                 }
                 rescanAssets()
@@ -233,7 +233,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     private suspend fun newSession(): GameSession? {
         val e = ensureEngine() ?: run {
-            error = "未找到游戏资源 Assets not found"
+            error = "Game data not found"
             return null
         }
         ai.close(session)
@@ -248,17 +248,17 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     fun startGame(scene: String) {
         if (busy != null) return
         viewModelScope.launch {
-            busy = "载入中… Loading…"
+            busy = "Loading…"
             try {
                 val s = newSession() ?: return@launch
                 if (!s.startNew(scene)) {
-                    error = "无法开始场景 Cannot start scene $scene"
+                    error = "Cannot start scene $scene"
                     return@launch
                 }
                 resetTo(Screen.Title)
                 navigate(Screen.Game)
             } catch (t: Throwable) {
-                error = "启动失败 Start failed: ${t.message}"
+                error = "Start failed: ${t.message}"
             } finally {
                 busy = null
             }
@@ -269,15 +269,15 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     fun loadGame(slot: Int) {
         if (busy != null) return
         viewModelScope.launch {
-            busy = "载入中… Loading…"
+            busy = "Loading…"
             try {
-                val data = saves.read(slot) ?: run { error = "存档损坏 Save unreadable"; return@launch }
+                val data = saves.read(slot) ?: run { error = "Save unreadable"; return@launch }
                 val s = newSession() ?: return@launch
                 s.loadData(data)
                 resetTo(Screen.Title)
                 navigate(Screen.Game)
             } catch (t: Throwable) {
-                error = "读档失败 Load failed: ${t.message}"
+                error = "Load failed: ${t.message}"
             } finally {
                 busy = null
             }
@@ -288,16 +288,16 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     fun startReplay(slotNumber: Int, fallbackScript: String? = null) {
         if (busy != null) return
         viewModelScope.launch {
-            busy = "载入回想… Loading replay…"
+            busy = "Loading replay…"
             try {
                 val s = newSession() ?: return@launch
                 if (!s.startReplay(slotNumber, fallbackScript)) {
-                    error = "无法开始回想 Cannot start replay #$slotNumber"
+                    error = "Cannot start replay #$slotNumber"
                     return@launch
                 }
                 if (backStack.lastOrNull() != Screen.Game) navigate(Screen.Game)
             } catch (t: Throwable) {
-                error = "启动失败 Start failed: ${t.message}"
+                error = "Start failed: ${t.message}"
             } finally {
                 busy = null
             }

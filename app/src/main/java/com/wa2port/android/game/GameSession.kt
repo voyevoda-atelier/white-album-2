@@ -386,7 +386,7 @@ class GameSession(
      * written to [SaveStore.UNDO_SLOT] and a 「撤销 Undo」 offer ([undoAction]) brings it back via
      * [undoLoad] — which passes `isUndo = true`, so undoing never overwrites `undo.json` itself.
      */
-    suspend fun loadFrom(slot: Int, isUndo: Boolean = false, undoMessage: String = "已读取存档 Loaded"): Boolean {
+    suspend fun loadFrom(slot: Int, isUndo: Boolean = false, undoMessage: String = "Loaded"): Boolean {
         if (inReplayMode) return false
         val data = saves.read(slot) ?: return false
         val backedUp = !isUndo && line != null && runCatching {
@@ -401,28 +401,28 @@ class GameSession(
     /** Goes back to the state replaced by the last in-session load (`undo.json`). */
     suspend fun undoLoad(): Boolean {
         val ok = loadFrom(SaveStore.UNDO_SLOT, isUndo = true)
-        toast = if (ok) "已撤销读档 Load undone" else "无法撤销 Nothing to undo"
+        toast = if (ok) "Load undone" else "Nothing to undo"
         return ok
     }
 
     suspend fun quickSave() {
-        if (inReplayMode) { toast = "回想模式下无法存档 Save disabled in replay"; return }
-        if (saves.isLocked(SaveStore.QUICK_SLOT)) { toast = "快速存档已锁定 Quick slot locked"; return }
+        if (inReplayMode) { toast = "Save disabled in replay"; return }
+        if (saves.isLocked(SaveStore.QUICK_SLOT)) { toast = "Quick slot locked"; return }
         // SaveStore backs the previous quick.json up to quick.prev.json before writing.
         if (saveTo(SaveStore.QUICK_SLOT)) {
-            offerUndo("已快速存档 Quick saved") {
+            offerUndo("Quick saved") {
                 saves.restoreQuickPrev()
-                toast = "已撤销快速存档 Quick save undone"
+                toast = "Quick save undone"
             }
         } else {
-            toast = "存档失败 Save failed"
+            toast = "Save failed"
         }
     }
 
     suspend fun quickLoad() {
-        if (inReplayMode) { toast = "回想模式下无法读档 Load disabled in replay"; return }
-        if (!loadFrom(SaveStore.QUICK_SLOT, undoMessage = "已快速读档 Quick loaded")) toast = "没有快速存档 No quick save"
-        else if (undoAction == null) toast = "已快速读档 Quick loaded"
+        if (inReplayMode) { toast = "Load disabled in replay"; return }
+        if (!loadFrom(SaveStore.QUICK_SLOT, undoMessage = "Quick loaded")) toast = "No quick save"
+        else if (undoAction == null) toast = "Quick loaded"
     }
 
     private fun offerUndo(message: String, perform: suspend () -> Unit) {

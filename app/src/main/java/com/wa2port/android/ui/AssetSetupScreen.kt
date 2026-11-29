@@ -60,16 +60,16 @@ fun AssetSetupScreen(vm: AppViewModel) {
     val compact = LocalCompact.current
     Column(Modifier.fillMaxSize().screenSafePadding().padding(horizontal = if (compact) 16.dp else 32.dp, vertical = 12.dp)) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Text("资源文件夹 Asset Folder Setup", color = Wa2Colors.Text, fontSize = 22.sp, modifier = Modifier.weight(1f))
+            Text("Game Data Folder", color = Wa2Colors.Text, fontSize = 22.sp, modifier = Modifier.weight(1f))
             CloseButton { vm.back() }
         }
         Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState())) {
             Text(
-                "复制 PC 版游戏文件夹（含 script.pak / ck-gal.pak / fon.pak 等）。Copy your PC WA2 folder (with the CK-GAL patch). " +
+                "Copy your PC WHITE ALBUM 2 folder (script.pak, en.pak, the other .pak files and the IC folder). " +
                     "adb: adb push WA2/. ${AssetLocator.importDir(view.context).absolutePath}",
                 color = Wa2Colors.TextDim, fontSize = 12.sp,
             )
-            SectionTitle("搜索位置 Search locations")
+            SectionTitle("Search locations")
             vm.candidates.forEach { c ->
                 Row(
                     Modifier.fillMaxWidth().padding(vertical = 3.dp).clip(RoundedCornerShape(6.dp)).background(Color(0x33203050)).padding(10.dp),
@@ -89,10 +89,10 @@ fun AssetSetupScreen(vm: AppViewModel) {
                     }
                     Text(
                         when {
-                            c.valid && c.dir.absolutePath == vm.assetRoot?.absolutePath -> "使用中 In use"
-                            c.valid -> "有效 Valid"
-                            c.exists -> "缺少 script.pak"
-                            else -> "不存在 Not found"
+                            c.valid && c.dir.absolutePath == vm.assetRoot?.absolutePath -> "In use"
+                            c.valid -> "Valid"
+                            c.exists -> "script.pak missing"
+                            else -> "Not found"
                         },
                         color = Wa2Colors.TextDim, fontSize = 12.sp,
                     )
@@ -100,20 +100,20 @@ fun AssetSetupScreen(vm: AppViewModel) {
             }
             Spacer(Modifier.height(8.dp))
             FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                MenuButton("从文件夹导入 Import folder…", "SAF 选择游戏根目录", enabled = !running) { picker.launch(null) }
+                MenuButton("Import folder…", "Pick the game's root folder", enabled = !running) { picker.launch(null) }
                 if (!running && vm.settings.importTreeUri != null && progress?.phase != ImportProgress.Phase.DONE) {
-                    MenuButton("继续导入 Resume import", "跳过已复制文件") { vm.resumeImport() }
+                    MenuButton("Resume import", "Skips files already copied") { vm.resumeImport() }
                 }
-                if (running) MenuButton("暂停 Pause", "可稍后继续") { vm.cancelImport() }
-                MenuButton("重新扫描 Rescan", enabled = !running) { vm.rescanAssets() }
+                if (running) MenuButton("Pause", "You can resume later") { vm.cancelImport() }
+                MenuButton("Rescan", enabled = !running) { vm.rescanAssets() }
             }
             if (progress != null) ImportStatus(progress)
 
-            SectionTitle("自定义路径 Custom path")
+            SectionTitle("Custom path")
             Row(verticalAlignment = Alignment.CenterVertically) {
                 OutlinedTextField(value = path, onValueChange = { path = it }, singleLine = true, modifier = Modifier.weight(1f))
                 Spacer(Modifier.width(12.dp))
-                MenuButton("使用 Use") { vm.useCustomPath(path) }
+                MenuButton("Use") { vm.useCustomPath(path) }
             }
             Spacer(Modifier.height(24.dp))
         }
@@ -124,11 +124,11 @@ fun AssetSetupScreen(vm: AppViewModel) {
 private fun ImportStatus(p: ImportProgress) {
     Column(Modifier.fillMaxWidth().padding(top = 12.dp)) {
         val title = when (p.phase) {
-            ImportProgress.Phase.SCANNING -> "扫描中… Scanning…"
-            ImportProgress.Phase.COPYING -> "复制中 Copying %d/%d  %.2f / %.2f GB".format(Locale.ROOT, p.filesDone + 1, p.filesTotal, p.bytesDone / 1e9, p.bytesTotal / 1e9)
-            ImportProgress.Phase.DONE -> "完成 Done (%d files, %.2f GB)".format(Locale.ROOT, p.filesTotal, p.bytesTotal / 1e9)
-            ImportProgress.Phase.FAILED -> "失败 Failed"
-            ImportProgress.Phase.CANCELLED -> "已暂停 Paused"
+            ImportProgress.Phase.SCANNING -> "Scanning…"
+            ImportProgress.Phase.COPYING -> "Copying %d/%d %.2f / %.2f GB".format(Locale.ROOT, p.filesDone + 1, p.filesTotal, p.bytesDone / 1e9, p.bytesTotal / 1e9)
+            ImportProgress.Phase.DONE -> "Done (%d files, %.2f GB)".format(Locale.ROOT, p.filesTotal, p.bytesTotal / 1e9)
+            ImportProgress.Phase.FAILED -> "Failed"
+            ImportProgress.Phase.CANCELLED -> "Paused"
         }
         Text(title, color = Wa2Colors.Text, fontSize = 14.sp)
         if (p.phase == ImportProgress.Phase.SCANNING) {

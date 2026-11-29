@@ -242,7 +242,7 @@ class FontScaleTest {
         assertEquals(150, TextScale.clamp(999))
         assertEquals(70, TextScale.clamp(0))
         assertEquals(1.5f, TextScale.factor(999))
-        assertEquals("特大", TextScale.presetLabel(130))
+        assertEquals("XL", TextScale.presetLabel(130))
         assertNull(TextScale.presetLabel(120))
     }
 }

@@ -468,7 +468,7 @@ fun AdvWindow(
         val textTop = DeckText.textTop(top, pad)
         // Rim pills at the right end of the nameplate row (1 tap, no advance): landscape `[✨ AI解读]
         // [🔊 重听]`; the portrait deck keeps only `🔊 重听` (its `✨ AI` is in the bottom thumb bar).
-        val showAi = AdvPills.showsRimAi(line.jp.isEmpty, portrait = frame != null)
+        val showAi = com.wa2port.android.Features.AI && AdvPills.showsRimAi(line.jp.isEmpty, portrait = frame != null)
         val showVoice = line.ref.voice != null
         val anchor = right - pad
         // Speaker name box: fitted left of the pills (short `解读` label / smaller glyphs only when needed).
@@ -762,7 +762,7 @@ private fun DrawScope.drawVoicePill(r: Rect, stageScale: Float, opacity: Float, 
             style = Stroke(1.6f * stageScale),
         )
     }
-    drawPillLabel("重听", r.left + 44f * stageScale, r.right - 8f * stageScale, cy, stageScale)
+    drawPillLabel("Replay", r.left + 44f * stageScale, r.right - 8f * stageScale, cy, stageScale)
 }
 
 /** Concave 4-point sparkle centred on ([cx], [cy]) with tip radius [radius]. */
@@ -1017,7 +1017,7 @@ private fun DrawScope.drawNovelDeck(
     // `✨ AI` lives in the bottom thumb bar, so no AI pill here); the deck border is cut out under it.
     val pills = AdvPills.layout(
         frame.right - pad, frame.top, textTop, stageScale,
-        showAi = AdvPills.showsRimAi(lastLine.jp.isEmpty, portrait = true), showVoice = lastLine.ref.voice != null, shortAi = false,
+        showAi = com.wa2port.android.Features.AI && AdvPills.showsRimAi(lastLine.jp.isEmpty, portrait = true), showVoice = lastLine.ref.voice != null, shortAi = false,
         minPx = 48.dp.toPx(), canvasWidth = size.width,
     )
     drawFrameStroke(frame.left, frame.top, frame.right, frame.bottom, stageScale, opacity, listOfNotNull(pills.aiPill, pills.voicePill))

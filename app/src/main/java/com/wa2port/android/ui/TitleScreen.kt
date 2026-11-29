@@ -117,27 +117,31 @@ private fun TitleHero(vm: AppViewModel, ready: Boolean, onNotebook: (() -> Unit)
         "WHITE ALBUM 2", color = Wa2Colors.Text, fontSize = if (compact) 30.sp else 40.sp,
         fontWeight = FontWeight.Light, letterSpacing = if (compact) 4.sp else 6.sp,
     )
-    Text("白色相簿2  ·  ホワイトアルバム2  ·  v${vm.update.currentVersion}", color = Wa2Colors.Accent, fontSize = 18.sp)
+    Text("Android port  ·  v${vm.update.currentVersion}", color = Wa2Colors.Accent, fontSize = 18.sp)
     Spacer(Modifier.height(10.dp))
     FlowRow(
         horizontalArrangement = Arrangement.spacedBy(10.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        Box(Modifier.align(Alignment.CenterVertically)) {
-            UpdatePill(vm.update) {
-                vm.update.dialogOpen = true
-                if (vm.update.state is UpdateState.Idle || vm.update.state is UpdateState.Error) vm.update.checkForUpdates()
+        if (com.wa2port.android.Features.UPDATES) {
+            Box(Modifier.align(Alignment.CenterVertically)) {
+                UpdatePill(vm.update) {
+                    vm.update.dialogOpen = true
+                    if (vm.update.state is UpdateState.Idle || vm.update.state is UpdateState.Error) vm.update.checkForUpdates()
+                }
             }
         }
-        TitlePill("📒 学习记录 Notebook", Modifier.align(Alignment.CenterVertically)) { onNotebook?.invoke() }
+        if (com.wa2port.android.Features.AI) {
+            TitlePill("📒 学习记录 Notebook", Modifier.align(Alignment.CenterVertically)) { onNotebook?.invoke() }
+        }
         TitlePill(
-            if (isPortrait) "⟳ 横屏 Landscape" else "⟳ 竖屏 Portrait",
+            if (isPortrait) "⟳ Landscape" else "⟳ Portrait",
             Modifier.align(Alignment.CenterVertically),
         ) { vm.updateSettings { it.copy(orientation = it.orientation.toggle(isPortrait)) } }
     }
     Spacer(Modifier.height(12.dp))
     Text(
-        if (ready) "资源 Assets: ${vm.assetRoot?.absolutePath}" else "未找到游戏资源 — 请先设置资源文件夹\nGame assets not found — open Asset Folder Setup",
+        if (ready) "Game data: ${vm.assetRoot?.absolutePath}" else "Game data not found. Open Game Data Folder.",
         color = if (ready) Wa2Colors.TextDim else Color(0xFFFFB0A0),
         fontSize = 12.sp,
         maxLines = if (compact) 2 else Int.MAX_VALUE,
@@ -171,30 +175,30 @@ private fun TitleButtons(vm: AppViewModel, ready: Boolean, singleColumn: Boolean
     Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterVertically)) {
         vm.latestContinuable?.let { latest ->
             TitleButton(
-                "继续 Continue",
-                "最近: ${sceneLabel(latest.scene)} · ${relativeTimeText(latest.timestamp)}",
+                "Continue",
+                "Latest: ${sceneLabel(latest.scene)} · ${relativeTimeText(latest.timestamp)}",
                 enabled = ready, primary = true, modifier = Modifier.fillMaxWidth(),
             ) { vm.continueLatest() }
         }
         TitleRow(
             singleColumn,
-            { m -> TitleButton("序章 IC", "はじめから 1001", enabled = ready, modifier = m) { vm.startGame("1001") } },
-            { m -> TitleButton("终章 CC", "はじめから 2001", enabled = ready, modifier = m) { vm.startGame("2001") } },
+            { m -> TitleButton("Intro Chapter", "Start from scene 1001", enabled = ready, modifier = m) { vm.startGame("1001") } },
+            { m -> TitleButton("Closing Chapter", "Start from scene 2001", enabled = ready, modifier = m) { vm.startGame("2001") } },
         )
         TitleRow(
             singleColumn,
-            { m -> TitleButton("读取进度 Load", "ロード", enabled = ready, modifier = m) { vm.navigate(Screen.Load) } },
-            { m -> TitleButton("场景回想 Scene Replay", "回想モード", enabled = ready, modifier = m) { vm.navigate(Screen.SceneReplay) } },
+            { m -> TitleButton("Load", "Saved games", enabled = ready, modifier = m) { vm.navigate(Screen.Load) } },
+            { m -> TitleButton("Scene Replay", "Replay unlocked scenes", enabled = ready, modifier = m) { vm.navigate(Screen.SceneReplay) } },
         )
         TitleRow(
             singleColumn,
-            { m -> TitleButton("CG 鉴赏 Gallery", "CG モード", enabled = ready, modifier = m) { vm.navigate(Screen.Gallery) } },
-            { m -> TitleButton("音乐鉴赏 BGM", "音楽モード", enabled = ready, modifier = m) { vm.navigate(Screen.BgmGallery) } },
+            { m -> TitleButton("CG Gallery", "Event artwork", enabled = ready, modifier = m) { vm.navigate(Screen.Gallery) } },
+            { m -> TitleButton("BGM Gallery", "Music player", enabled = ready, modifier = m) { vm.navigate(Screen.BgmGallery) } },
         )
         TitleRow(
             singleColumn,
-            { m -> TitleButton("设置 Config", "コンフィグ", modifier = m) { vm.openConfig(ConfigCategory.ALL) } },
-            { m -> TitleButton("资源文件夹 Assets", "素材フォルダ設定", modifier = m) { vm.navigate(Screen.Assets) } },
+            { m -> TitleButton("Settings", "Text, display, audio", modifier = m) { vm.openConfig(ConfigCategory.ALL) } },
+            { m -> TitleButton("Game Data Folder", "Import the PC files", modifier = m) { vm.navigate(Screen.Assets) } },
         )
     }
 }

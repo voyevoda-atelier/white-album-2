@@ -163,11 +163,11 @@ object TextScale {
 
     /** One-tap presets (percent) with their labels, smallest first. */
     val PRESETS: List<Pair<Int, String>> = listOf(
-        85 to "小",
-        100 to "标准",
-        115 to "大",
-        130 to "特大",
-        145 to "超大",
+        85 to "S",
+        100 to "Standard",
+        115 to "L",
+        130 to "XL",
+        145 to "XXL",
     )
 
     /** [percent] clamped to [MIN]..[MAX] (settings files may hold anything). */

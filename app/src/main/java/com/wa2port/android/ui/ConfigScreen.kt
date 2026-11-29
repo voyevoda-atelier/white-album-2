@@ -86,18 +86,18 @@ fun ConfigScreen(
 
 /** Top-level category filter tabs in [ConfigPanel] for 1-tap access without long scrolling. */
 enum class ConfigCategory(val label: String) {
-    ALL("全部 All"),
-    TEXT_DISPLAY("文字与显示 Text & Display"),
-    AUDIO("音频 Audio"),
-    AI("✨ AI 学习"),
-    UPDATE("版本与反馈 Update"),
+    ALL("All"),
+    TEXT_DISPLAY("Text & Display"),
+    AUDIO("Audio"),
+    AI("✨ AI"),
+    UPDATE("About"),
 }
 
 /** Preset values for `settings.windowOpacity`: 清晰 85%, 原作 70%, 通透 50%. */
 val WINDOW_OPACITY_PRESETS: List<Pair<Int, String>> = listOf(
-    85 to "清晰 85%",
-    70 to "原作 70%",
-    50 to "通透 50%",
+    85 to "Solid 85%",
+    70 to "Original 70%",
+    50 to "Light 50%",
 )
 
 /**
@@ -122,8 +122,8 @@ fun ConfigPanel(
             add(ConfigCategory.ALL)
             add(ConfigCategory.TEXT_DISPLAY)
             add(ConfigCategory.AUDIO)
-            if (ai != null) add(ConfigCategory.AI)
-            add(ConfigCategory.UPDATE)
+            if (com.wa2port.android.Features.AI && ai != null) add(ConfigCategory.AI)
+            if (com.wa2port.android.Features.UPDATES) add(ConfigCategory.UPDATE)
         }
     }
     var category by rememberSaveable(initialCategory) { mutableStateOf(initialCategory) }
@@ -140,7 +140,7 @@ fun ConfigPanel(
         // which pads itself, and not again on the scroll Column below).
         Column(Modifier.fillMaxSize().screenSafePadding().padding(horizontal = if (compact) 16.dp else 32.dp, vertical = 10.dp)) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Text("设置 Config  コンフィグ", color = Wa2Colors.Text, fontSize = 22.sp, modifier = Modifier.weight(1f))
+                Text("Settings", color = Wa2Colors.Text, fontSize = 22.sp, modifier = Modifier.weight(1f))
                 CloseButton(onClose)
             }
             // Sticky category tab bar: 1 tap jumps straight to ✨ AI 学习 or 版本更新 without scrolling.
@@ -177,67 +177,67 @@ fun ConfigPanel(
 
             Column(Modifier.fillMaxWidth().weight(1f).verticalScroll(scrollState)) {
                 if (activeCategory == ConfigCategory.ALL || activeCategory == ConfigCategory.TEXT_DISPLAY) {
-                    SectionTitle("文字 Text")
+                    SectionTitle("Text")
                     LabeledSlider(
-                        "文字速度 Text speed", settings.textSpeed, 5..Settings.TEXT_SPEED_INSTANT,
-                        if (settings.instantText) "瞬间 Instant" else "${settings.textSpeed}/s",
+                        "Text speed", settings.textSpeed, 5..Settings.TEXT_SPEED_INSTANT,
+                        if (settings.instantText) "Instant" else "${settings.textSpeed}/s",
                     ) { v -> onChange { it.copy(textSpeed = v) } }
-                    LabeledSlider("自动速度 Auto delay", settings.autoDelayMs / 100, 3..60, "%.1f s".format(Locale.ROOT, settings.autoDelayMs / 1000f)) { v ->
+                    LabeledSlider("Auto delay", settings.autoDelayMs / 100, 3..60, "%.1f s".format(Locale.ROOT, settings.autoDelayMs / 1000f)) { v ->
                         onChange { it.copy(autoDelayMs = v * 100) }
                     }
                     FontSizeSection(settings.textScale, settings.lang) { v -> onChange { it.withTextScale(v) } }
-                    OptionRow("对话框不透明度预设") {
+                    OptionRow("Window opacity presets") {
                         Segmented(
                             WINDOW_OPACITY_PRESETS,
                             settings.windowOpacity,
                             { v -> onChange { it.copy(windowOpacity = v) } },
                         )
                     }
-                    LabeledSlider("窗口透明度 Window", settings.windowOpacity, 0..100, "${settings.windowOpacity}%") { v -> onChange { it.copy(windowOpacity = v) } }
+                    LabeledSlider("Window opacity", settings.windowOpacity, 0..100, "${settings.windowOpacity}%") { v -> onChange { it.copy(windowOpacity = v) } }
 
-                    SectionTitle("显示 Display")
-                    OptionRow("屏幕方向 Orientation") {
+                    SectionTitle("Display")
+                    OptionRow("Orientation") {
                         Segmented(
                             OrientationMode.entries.map { it to it.label },
                             settings.orientation, { v -> onChange { it.copy(orientation = v) } },
                         )
                     }
                     Text(
-                        "竖屏（默认）：画面保持 16:9，台词显示在下方阅读区",
+                        "Portrait (default): the picture stays 16:9 and the text is shown in a reading area below it",
                         color = Wa2Colors.TextDim, fontSize = 11.sp, modifier = Modifier.padding(start = 4.dp, bottom = 4.dp),
                     )
-                    OptionRow("显示语言 Language") {
+                    if (com.wa2port.android.Features.BILINGUAL) OptionRow("Language") {
                         Segmented(
-                            listOf(DisplayLang.BOTH to "双语 中+日", DisplayLang.CN to "中文", DisplayLang.JP to "日本語"),
+                            listOf(DisplayLang.BOTH to "Chinese + Japanese", DisplayLang.CN to "Chinese", DisplayLang.JP to "Japanese"),
                             settings.lang, { v -> onChange { it.copy(lang = v) } },
                         )
                     }
-                    OptionRow("窗口模式 Window mode") {
+                    OptionRow("Window mode") {
                         Segmented(
-                            listOf(WindowMode.ADV to "ADV 对话框", WindowMode.NOVEL to "NOVEL 全屏"),
+                            listOf(WindowMode.ADV to "ADV window", WindowMode.NOVEL to "NOVEL full screen"),
                             settings.windowMode, { v -> onChange { it.copy(windowMode = v) } },
                         )
                     }
-                    OptionRow("快进 Skip") {
+                    OptionRow("Skip") {
                         Segmented(
-                            listOf(false to "仅已读 Read only (既読)", true to "全部 All"),
+                            listOf(false to "Read lines only", true to "All"),
                             settings.skipAll, { v -> onChange { it.copy(skipAll = v) } },
                         )
                     }
                 }
 
                 if (activeCategory == ConfigCategory.ALL || activeCategory == ConfigCategory.AUDIO) {
-                    SectionTitle("音量 Volume")
-                    LabeledSlider("音乐 BGM", settings.bgmVolume, 0..100, "${settings.bgmVolume}") { v -> onChange { it.copy(bgmVolume = v) } }
-                    LabeledSlider("音效 SE", settings.seVolume, 0..100, "${settings.seVolume}") { v -> onChange { it.copy(seVolume = v) } }
-                    LabeledSlider("语音 Voice", settings.voiceVolume, 0..100, "${settings.voiceVolume}") { v -> onChange { it.copy(voiceVolume = v) } }
+                    SectionTitle("Volume")
+                    LabeledSlider("BGM", settings.bgmVolume, 0..100, "${settings.bgmVolume}") { v -> onChange { it.copy(bgmVolume = v) } }
+                    LabeledSlider("SE", settings.seVolume, 0..100, "${settings.seVolume}") { v -> onChange { it.copy(seVolume = v) } }
+                    LabeledSlider("Voice", settings.voiceVolume, 0..100, "${settings.voiceVolume}") { v -> onChange { it.copy(voiceVolume = v) } }
                 }
 
-                if (ai != null && (activeCategory == ConfigCategory.ALL || activeCategory == ConfigCategory.AI)) {
+                if (com.wa2port.android.Features.AI && ai != null && (activeCategory == ConfigCategory.ALL || activeCategory == ConfigCategory.AI)) {
                     AiSettingsSection(settings, onChange, ai, session)
                 }
-                if (activeCategory == ConfigCategory.ALL || activeCategory == ConfigCategory.UPDATE) {
-                    if (update != null) {
+                if (com.wa2port.android.Features.UPDATES && (activeCategory == ConfigCategory.ALL || activeCategory == ConfigCategory.UPDATE)) {
+                    if (com.wa2port.android.Features.UPDATES && update != null) {
                         UpdateSettingsSection(update)
                     }
                     AgentFeedbackSection(
@@ -266,16 +266,16 @@ fun ConfigPanel(
 @Composable
 private fun FontSizeSection(textScale: Int, lang: DisplayLang, onSet: (Int) -> Unit) {
     val current = TextScale.clamp(textScale)
-    OptionRow("字号预设 Presets") {
+    OptionRow("Presets") {
         Segmented(
             TextScale.PRESETS.map { (p, label) -> p to "$label $p%" }, current, onSet,
         )
     }
     val compact = LocalCompact.current
     // Compact: label above a `[−][slider][+][%]` row; wide: label inline (unchanged).
-    if (compact) Text("文字大小 Text size", color = Wa2Colors.Text, fontSize = 14.sp, modifier = Modifier.padding(top = 4.dp))
+    if (compact) Text("Text size", color = Wa2Colors.Text, fontSize = 14.sp, modifier = Modifier.padding(top = 4.dp))
     Row(Modifier.fillMaxWidth().heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
-        if (!compact) Text("文字大小 Text size", color = Wa2Colors.Text, fontSize = 14.sp, modifier = Modifier.width(150.dp))
+        if (!compact) Text("Text size", color = Wa2Colors.Text, fontSize = 14.sp, modifier = Modifier.width(150.dp))
         StepButton("−", enabled = current > TextScale.MIN) { onSet(TextScale.step(current, up = false)) }
         Slider(
             value = current.toFloat(),
@@ -331,7 +331,7 @@ private fun FontPreviewCard(percent: Int, lang: DisplayLang, portrait: Boolean =
     val lines = if (twoCol) MessageLayout.ADV_TWO_COL_LINES else MessageLayout.ADV_MIN_LINES
     val windowFrac = MessageLayout.ADV_BOTTOM - MessageLayout.advTop(t, twoCol)
     Column(Modifier.fillMaxWidth().padding(top = 4.dp, bottom = 8.dp)) {
-        Text("实时预览 Preview", color = Wa2Colors.TextDim, fontSize = 12.sp, modifier = Modifier.padding(bottom = 4.dp))
+        Text("Preview", color = Wa2Colors.TextDim, fontSize = 12.sp, modifier = Modifier.padding(bottom = 4.dp))
         BoxWithConstraints(Modifier.fillMaxWidth().widthIn(max = 720.dp)) {
             // k: device px per stage px, taking the card width as the ADV window width.
             val k = with(density) { maxWidth.toPx() } / ((MessageLayout.ADV_RIGHT - MessageLayout.ADV_LEFT) * MessageLayout.STAGE_W)
@@ -371,8 +371,8 @@ private fun FontPreviewCard(percent: Int, lang: DisplayLang, portrait: Boolean =
             }
         }
         Text(
-            "$percent%${TextScale.presetLabel(percent)?.let { " · $it" } ?: ""} · ${lines}行 × ≤${capChars}字/行 · " +
-                "窗口 Window ${Math.round(windowFrac * 100)}%",
+            "$percent%${TextScale.presetLabel(percent)?.let { " · $it" } ?: ""} · ${lines} lines × ≤${capChars} chars/line · " +
+                "Window ${Math.round(windowFrac * 100)}%",
             color = Wa2Colors.TextDim, fontSize = 12.sp, modifier = Modifier.padding(top = 4.dp),
         )
     }
@@ -396,7 +396,7 @@ private fun PortraitFontPreviewCard(percent: Int, lang: DisplayLang) {
     val density = LocalDensity.current
     val s = PREVIEW_DECK_SCALE
     Column(Modifier.fillMaxWidth().padding(top = 4.dp, bottom = 8.dp)) {
-        Text("实时预览 Preview · 实际大小 1:1", color = Wa2Colors.TextDim, fontSize = 12.sp, modifier = Modifier.padding(bottom = 4.dp))
+        Text("Preview · actual size 1:1", color = Wa2Colors.TextDim, fontSize = 12.sp, modifier = Modifier.padding(bottom = 4.dp))
         BoxWithConstraints(Modifier.fillMaxWidth()) {
             fun spOfDp(v: Float) = with(density) { v.dp.toSp() }
             val bilingual = lang == DisplayLang.BOTH
@@ -452,7 +452,7 @@ private fun PortraitFontPreviewCard(percent: Int, lang: DisplayLang) {
                 }
                 Text(
                     "$percent%${TextScale.presetLabel(percent)?.let { " · $it" } ?: ""} · " +
-                        (if (twoCol) "双栏" else if (bilingual) "中日上下排" else "单语") + " · ≤${capChars}字/行",
+                        (if (twoCol) "Two columns" else if (bilingual) "Stacked" else "Single language") + " · ≤${capChars} chars/line",
                     color = Wa2Colors.TextDim, fontSize = 12.sp, modifier = Modifier.padding(top = 4.dp),
                 )
             }
@@ -460,9 +460,9 @@ private fun PortraitFontPreviewCard(percent: Int, lang: DisplayLang) {
     }
 }
 
-private const val PREVIEW_NAME = "雪菜"
-private const val PREVIEW_CN = "「……啊，下雪了呢。今年的冬天，好像也会很冷吧。」"
-private const val PREVIEW_JP = "「……あ、雪だね。今年の冬も、きっと寒くなるね」"
+private const val PREVIEW_NAME = "Setsuna"
+private const val PREVIEW_CN = "\"...Ah, it's snowing. This winter is going to be a cold one too, isn't it.\""
+private const val PREVIEW_JP = "\"...Ah, it's snowing. This winter is going to be a cold one too, isn't it.\""
 
 @Composable
 internal fun OptionRow(label: String, content: @Composable () -> Unit) {

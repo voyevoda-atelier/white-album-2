@@ -77,9 +77,9 @@ private const val GALLERY_CACHE_BUDGET_BYTES = 96 * 1024 * 1024
 
 /** Filter tabs shown at the top of the CG Gallery screen. */
 enum class CgFilter(val label: String, val category: CgCategory?) {
-    ALL("全部 All", null),
-    IC("IC 序章", CgCategory.IC),
-    CC("CC 终章·Coda", CgCategory.CC),
+    ALL("All", null),
+    IC("IC", CgCategory.IC),
+    CC("CC · Coda", CgCategory.CC),
 }
 
 /**
@@ -98,8 +98,8 @@ fun CgGalleryScreen(
     if (root == null) {
         Box(Modifier.fillMaxSize().background(Wa2Colors.Night), contentAlignment = Alignment.Center) {
             Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text("未找到游戏资源 Assets not found", color = Wa2Colors.Text, fontSize = 16.sp)
-                MenuButton("返回 Back", onClick = onClose)
+                Text("Game data not found", color = Wa2Colors.Text, fontSize = 16.sp)
+                MenuButton("Back", onClick = onClose)
             }
         }
         return
@@ -128,7 +128,7 @@ fun CgGalleryScreen(
 
 /**
  * Stateless/injectable overload of [CgGalleryScreen] taking [Wa2Assets], [SystemData], and [AssetImageCache].
- * [showAll] (`解锁全部 Show All`, persisted as `Settings.galleryShowAll`, off by default) is hoisted:
+ * [showAll] (`Show All`, persisted as `Settings.galleryShowAll`, off by default) is hoisted:
  * while off, locked cards render as silhouettes and their CG is never decoded.
  */
 @Composable
@@ -179,7 +179,7 @@ fun CgGalleryScreen(
             val titleBlock: @Composable (Modifier) -> Unit = { m ->
                 Column(m) {
                     Text(
-                        "CG 鉴赏 CG Gallery",
+                        "CG Gallery",
                         color = Wa2Colors.Text,
                         fontSize = 20.sp,
                         fontWeight = FontWeight.Medium,
@@ -187,7 +187,7 @@ fun CgGalleryScreen(
                         overflow = if (compact) TextOverflow.Ellipsis else TextOverflow.Clip,
                     )
                     Text(
-                        "共 ${filteredGroups.size} 组 ($unlockedCount 已解锁 Unlocked)",
+                        "${filteredGroups.size} groups ($unlockedCount unlocked)",
                         color = Wa2Colors.TextDim,
                         fontSize = 11.sp,
                     )
@@ -287,7 +287,7 @@ fun CgGalleryScreen(
     }
 }
 
-/** Toggle pill for `解锁全部 Show All` (default ON). [compact]: short `解锁全部 ON/OFF` label. */
+/** Toggle pill for `Show All` (default ON). [compact]: short `Show all ON/OFF` label. */
 @Composable
 private fun ShowAllToggle(
     checked: Boolean,
@@ -306,7 +306,7 @@ private fun ShowAllToggle(
         contentAlignment = Alignment.Center,
     ) {
         Text(
-            if (compact) "解锁全部 ${if (checked) "ON" else "OFF"}" else "解锁全部 Show All: ${if (checked) "ON" else "OFF"}",
+            if (compact) "Show all ${if (checked) "ON" else "OFF"}" else "Show All: ${if (checked) "ON" else "OFF"}",
             color = if (checked) Wa2Colors.Night else Wa2Colors.Text,
             fontSize = 13.sp,
             fontWeight = FontWeight.Medium,
@@ -378,7 +378,7 @@ private fun CgGroupCard(
             } else {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     Text("LOCKED", color = Wa2Colors.TextDim, fontSize = 13.sp, fontWeight = FontWeight.Medium)
-                    Text("未解锁", color = Wa2Colors.TextDim, fontSize = 11.sp)
+                    Text("Locked", color = Wa2Colors.TextDim, fontSize = 11.sp)
                 }
             }
 
@@ -604,7 +604,7 @@ fun CgViewer(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(6.dp),
             ) {
-                Text("LOCKED VARIANT · 未解锁差分", color = Wa2Colors.TextDim, fontSize = 18.sp, fontWeight = FontWeight.Medium)
+                Text("LOCKED VARIANT", color = Wa2Colors.TextDim, fontSize = 18.sp, fontWeight = FontWeight.Medium)
                 Text("$stemLabel · ${safeVarIdx + 1}/${currentGroup.variations.size}", color = Wa2Colors.Accent, fontSize = 14.sp)
             }
         } else {
@@ -650,7 +650,7 @@ fun CgViewer(
                     if (variantUnlocked) {
                         "$stemLabel · ${safeVarIdx + 1}/${currentGroup.variations.size}"
                     } else {
-                        "$stemLabel · ${safeVarIdx + 1}/${currentGroup.variations.size} ${if (compact) "(锁)" else "(未解锁 Locked)"}"
+                        "$stemLabel · ${safeVarIdx + 1}/${currentGroup.variations.size} ${if (compact) "(locked)" else "(Locked)"}"
                     },
                     color = if (variantUnlocked) Wa2Colors.Text else Wa2Colors.TextDim,
                     fontSize = 14.sp,

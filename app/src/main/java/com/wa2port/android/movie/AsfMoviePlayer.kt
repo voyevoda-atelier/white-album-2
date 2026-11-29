@@ -135,7 +135,7 @@ class MovieSkipGate(val isFirstView: Boolean) {
 /** Skip gate of the movie being played (provided by the game screen; null = tap skips at once). */
 val LocalMovieSkipGate = staticCompositionLocalOf<MovieSkipGate?> { null }
 
-/** Bottom-right 「再点一次跳过影片 ▶▶ / Tap again to skip」 pill while [gate]'s hint is visible. */
+/** Bottom-right 「Tap again to skip ▶▶」 pill while [gate]'s hint is visible. */
 @Composable
 fun MovieSkipPill(gate: MovieSkipGate, modifier: Modifier = Modifier) {
     val token = gate.hintToken
@@ -146,7 +146,7 @@ fun MovieSkipPill(gate: MovieSkipGate, modifier: Modifier = Modifier) {
     }
     Box(modifier.fillMaxSize()) {
         Text(
-            "再点一次跳过影片 ▶▶ / Tap again to skip",
+            "Tap again to skip ▶▶",
             color = Color.White, fontSize = 14.sp,
             modifier = Modifier.align(Alignment.BottomEnd).padding(20.dp)
                 .background(Color(0xCC101A30), RoundedCornerShape(50))

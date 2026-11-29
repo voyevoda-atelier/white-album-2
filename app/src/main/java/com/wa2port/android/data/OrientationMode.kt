@@ -11,9 +11,9 @@ import kotlinx.serialization.Serializable
 @Serializable
 enum class OrientationMode(val label: String) {
     /** Default (matches the manifest's `android:screenOrientation="portrait"`). Listed first so the 竖屏 | 横屏 | 自动 controls start with it. */
-    PORTRAIT("竖屏"),
-    LANDSCAPE("横屏"),
-    AUTO("自动"),
+    PORTRAIT("Portrait"),
+    LANDSCAPE("Landscape"),
+    AUTO("Auto"),
     ;
 
     /** Title pill: flips to the orientation opposite to what is on screen now (AUTO included). */

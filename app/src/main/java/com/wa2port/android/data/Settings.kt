@@ -14,7 +14,7 @@ import java.io.File
 /** Which language(s) the message window, choices and backlog show. Toggled at runtime (中/日/双). */
 @Serializable
 enum class DisplayLang(val label: String) {
-    BOTH("双"), CN("中"), JP("日");
+    BOTH("CN+JP"), CN("CN"), JP("JP");
 
     val showCn: Boolean get() = this != JP
     val showJp: Boolean get() = this != CN
@@ -49,7 +49,8 @@ data class Settings(
     val voiceVolume: Int = 100,
     /** false = skip only already-read lines (既読スキップ, default); true = skip everything. */
     val skipAll: Boolean = false,
-    val lang: DisplayLang = DisplayLang.BOTH,
+    /** Single text stream by default; the CN / side-by-side modes only matter when [Features.BILINGUAL]. */
+    val lang: DisplayLang = DisplayLang.JP,
     val windowMode: WindowMode = WindowMode.ADV,
     /** Message window background opacity, percent. */
     val windowOpacity: Int = 70,
@@ -117,6 +118,8 @@ class SettingsStore(private val file: File) {
         val obj = json.parseToJsonElement(raw).jsonObject
         val loaded = json.decodeFromString<Settings>(raw)
         val normalized = loaded.copy(
+            // Without the bilingual switch a stored CN / BOTH would leave two-column layouts with no way back.
+            lang = if (com.wa2port.android.Features.BILINGUAL) loaded.lang else DisplayLang.JP,
             ai = loaded.ai.withNormalizedModel(),
             agentFeedbackEmail = AgentFeedbackHelper.normalizeEmail(loaded.agentFeedbackEmail),
         )

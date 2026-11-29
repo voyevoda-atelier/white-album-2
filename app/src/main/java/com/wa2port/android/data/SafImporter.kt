@@ -55,7 +55,7 @@ class SafImporter(private val context: Context) {
                 if (dest.usableSpace in 1 until needed) {
                     return@withContext ImportProgress(
                         ImportProgress.Phase.FAILED, 0, entries.size, 0, total,
-                        message = "空间不足 Not enough space: need %.1f GB, free %.1f GB".format(Locale.ROOT, needed / 1e9, dest.usableSpace / 1e9),
+                        message = "Not enough space: need %.1f GB, free %.1f GB".format(Locale.ROOT, needed / 1e9, dest.usableSpace / 1e9),
                     ).also(onProgress)
                 }
                 var done = 0L
@@ -96,7 +96,7 @@ class SafImporter(private val context: Context) {
                 }
                 ImportProgress(ImportProgress.Phase.DONE, entries.size, entries.size, total, total).also(onProgress)
             } catch (c: kotlinx.coroutines.CancellationException) {
-                onProgress(ImportProgress(ImportProgress.Phase.CANCELLED, message = "已暂停，可继续 Paused — resume later"))
+                onProgress(ImportProgress(ImportProgress.Phase.CANCELLED, message = "Paused — resume later"))
                 throw c
             } catch (t: Throwable) {
                 ImportProgress(ImportProgress.Phase.FAILED, message = t.message ?: t.javaClass.simpleName).also(onProgress)

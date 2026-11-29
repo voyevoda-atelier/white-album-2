@@ -6,9 +6,9 @@ import java.util.Locale
 
 /** Chapter bucket for event CG cards (`IC` = records 0–26, `CC` = records 36–161). */
 enum class CgCategory(val labelCn: String, val labelEn: String) {
-    IC("IC 序章", "Introductory Chapter"),
-    CC("CC 终章·Coda", "Closing Chapter / Coda"),
-    OTHER("其他", "Other"),
+    IC("IC", "Introductory Chapter"),
+    CC("CC · Coda", "Closing Chapter / Coda"),
+    OTHER("Other", "Other"),
     ;
 
     companion object {

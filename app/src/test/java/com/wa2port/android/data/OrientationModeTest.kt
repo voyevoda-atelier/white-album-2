@@ -28,7 +28,7 @@ class OrientationModeTest {
             assertEquals(OrientationMode.LANDSCAPE, m.toggle(currentlyPortrait = true), "$m")
             assertEquals(OrientationMode.PORTRAIT, m.toggle(currentlyPortrait = false), "$m")
         }
-        assertEquals(listOf("竖屏", "横屏", "自动"), OrientationMode.entries.map { it.label })
+        assertEquals(listOf("Portrait", "Landscape", "Auto"), OrientationMode.entries.map { it.label })
     }
 
     @Test

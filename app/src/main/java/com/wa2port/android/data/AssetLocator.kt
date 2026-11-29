@@ -20,8 +20,8 @@ object AssetLocator {
 
     fun candidates(context: Context, settings: Settings): List<AssetCandidate> {
         val dirs = buildList {
-            settings.assetPath?.takeIf { it.isNotBlank() }?.let { add(File(it) to "自定义 Custom") }
-            add(importDir(context) to "应用目录 App storage")
+            settings.assetPath?.takeIf { it.isNotBlank() }?.let { add(File(it) to "Custom") }
+            add(importDir(context) to "App storage")
             add(File(TMP_DIR) to "adb /data/local/tmp")
         }.distinctBy { it.first.absolutePath }
         return dirs.map { (dir, label) -> AssetCandidate(dir, label, dir.isDirectory, isValid(dir)) }

@@ -188,7 +188,7 @@ class StubRenderBackend(decoder: BilingualTextDecoder) : RenderBackend {
             onFinished()
         }
         Box(modifier.background(androidx.compose.ui.graphics.Color.Black).clickable { onFinished() }, contentAlignment = Alignment.Center) {
-            Text("影片 $stem 不可用 / ムービー再生不可", color = androidx.compose.ui.graphics.Color.Gray)
+            Text("Movie $stem unavailable", color = androidx.compose.ui.graphics.Color.Gray)
         }
     }
 

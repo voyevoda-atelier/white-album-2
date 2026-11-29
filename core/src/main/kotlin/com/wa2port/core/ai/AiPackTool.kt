@@ -105,7 +105,7 @@ object AiPackTool {
         require(File(root, "script.pak").isFile) { "script.pak not found under $root" }
         val batchSize = args.opts["batch-size"]?.toInt() ?: DEFAULT_BATCH
         val t0 = System.currentTimeMillis()
-        val ex = AiPackCorpus.extract(Wa2Assets(root))
+        val ex = AiPackCorpus.extract(Wa2Assets(root).also { it.english = false })
         val units = ex.units()
         dir.mkdirs()
         File(dir, "occurrences.jsonl").bufferedWriter().use { w ->
@@ -418,7 +418,7 @@ object AiPackTool {
      */
     fun verifyPackFull(root: File, packFile: File, skipLeak: Boolean = false): VerifyReport {
         val t0 = System.currentTimeMillis()
-        val ex = AiPackCorpus.extract(Wa2Assets(root))
+        val ex = AiPackCorpus.extract(Wa2Assets(root).also { it.english = false })
         val misses = ArrayList<String>()
         val bad = ArrayList<String>()
         var hits = 0

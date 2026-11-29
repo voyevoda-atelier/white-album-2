@@ -52,12 +52,12 @@ data class RichText(val items: List<TextItem>) {
  * positions, so trail bytes 0x5C (`\`) and 0x7C (`|`) inside double-byte characters are safe.
  */
 object ScenarioTextParser {
-    fun parse(bytes: ByteArray): RichText {
-        val p = Parser(bytes)
+    fun parse(bytes: ByteArray, tildeIsComma: Boolean = false): RichText {
+        val p = Parser(bytes, tildeIsComma)
         return RichText(p.parseUntil(closer = false, size = 0, style = ' '))
     }
 
-    private class Parser(val b: ByteArray) {
+    private class Parser(val b: ByteArray, val tildeIsComma: Boolean = false) {
         var i = 0
 
         fun u(k: Int) = b[k].toInt() and 0xFF
@@ -71,7 +71,7 @@ object ScenarioTextParser {
                 return (c shl 8) or t
             }
             i += 1
-            return c
+            return if (tildeIsComma && c == 0x7E) 0x2C else c
         }
 
         fun peekIs(s: String): Boolean {

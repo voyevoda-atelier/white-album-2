@@ -22,6 +22,22 @@ class Wa2Assets(val root: File) : Closeable {
     private val lacCache = HashMap<String, LacArchive?>()
     private val looseCache = ConcurrentHashMap<String, Map<String, File>>()
 
+    /**
+     * Todokanai English patch overlay (`en.pak`): one KCAP whose directory-marker rows split it into
+     * `bak/`, `fnt/`, `grp/` and `script/`. When [english] is on it is searched right after loose
+     * files, before `patch.pak` and the stock archives, like `WA2_en.exe` does.
+     */
+    val enPak: KcapArchive? by lazy { kcap("en")?.takeIf { it.dirs.isNotEmpty() } }
+
+    /** True when the install carries the English patch data. */
+    val hasEnglish: Boolean get() = enPak != null
+
+    /** Whether the English overlay is applied (defaults to on when `en.pak` is present). */
+    @Volatile
+    var english: Boolean = true
+
+    private fun en(): KcapArchive? = if (english) enPak else null
+
     /** True when this directory looks like a WA2 install (has at least the JP or CN scenario archive). */
     val isValid: Boolean get() = file("script.pak") != null || file("ck-gal.pak") != null
 
@@ -67,6 +83,7 @@ class Wa2Assets(val root: File) : Closeable {
      */
     fun read(dir: String, name: String): ByteArray? {
         looseDir(dir)[name.lowercase()]?.let { return it.readBytes() }
+        en()?.let { e -> e.findIn(dir, name)?.let { return e.read(it) } }
         kcap("patch")?.let { p -> p.find(name)?.let { return p.read(it) } }
         kcap(dir)?.let { a -> a.find(name)?.let { return a.read(it) } }
         kcap(dir, ic = true)?.let { a -> a.find(name)?.let { return a.read(it) } }
@@ -76,6 +93,7 @@ class Wa2Assets(val root: File) : Closeable {
     /** True when [read] would find the file. */
     fun exists(dir: String, name: String): Boolean =
         looseDir(dir).containsKey(name.lowercase()) ||
+            en()?.findIn(dir, name) != null ||
             kcap("patch")?.contains(name) == true ||
             kcap(dir)?.contains(name) == true ||
             kcap(dir, ic = true)?.contains(name) == true

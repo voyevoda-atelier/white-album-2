@@ -8,16 +8,18 @@ import com.wa2port.core.text.ScenarioTextParser
 import java.util.concurrent.ConcurrentHashMap
 
 /** Comma-token stream of one `NNNN.txt` (raw cp932/pseudo-SJIS bytes per token). */
-class TokenStream(val tokens: List<ByteArray>) {
+class TokenStream(val tokens: List<ByteArray>, val english: Boolean = false) {
     val size: Int get() = tokens.size
 
     operator fun get(i: Int): ByteArray = tokens.getOrElse(i) { ByteArray(0) }
 
-    fun rich(i: Int): RichText = if (i in tokens.indices) ScenarioTextParser.parse(tokens[i]) else RichText.EMPTY
+    /** English patch text writes `~` for a literal comma (0x2C is the token separator). */
+    fun rich(i: Int): RichText =
+        if (i in tokens.indices) ScenarioTextParser.parse(tokens[i], tildeIsComma = english) else RichText.EMPTY
 
     companion object {
         /** Naive split on 0x2C: commas never occur as SJIS trail bytes (trail ≥ 0x40). */
-        fun split(data: ByteArray): TokenStream {
+        fun split(data: ByteArray, english: Boolean = false): TokenStream {
             val out = ArrayList<ByteArray>()
             var s = 0
             for (i in data.indices) {
@@ -26,7 +28,7 @@ class TokenStream(val tokens: List<ByteArray>) {
                 }
             }
             out += data.copyOfRange(s, data.size)
-            return TokenStream(out)
+            return TokenStream(out, english)
         }
     }
 }
@@ -47,6 +49,10 @@ class ScenarioStore(private val assets: Wa2Assets) {
     private val cnArchives: List<KcapArchive> = listOfNotNull(assets.kcap("ck-gal"), assets.kcap("ck-gal", ic = true))
     private val cache = ConcurrentHashMap<String, Scene>()
 
+    /** English patch scripts (`en.pak` → `script/`), used for both programs and text when enabled. */
+    private val en: KcapArchive? = assets.enPak?.takeIf { assets.english }
+
+    val hasEn: Boolean get() = en != null
     val hasJp: Boolean get() = jpArchives.isNotEmpty()
     val hasCn: Boolean get() = cnArchives.isNotEmpty()
 
@@ -55,13 +61,16 @@ class ScenarioStore(private val assets: Wa2Assets) {
         return null
     }
 
-    private fun readAny(name: String): ByteArray? = readFirst(jpArchives, name) ?: readFirst(cnArchives, name)
+    private fun readEn(name: String): ByteArray? = en?.let { a -> a.findIn("script", name)?.let { a.read(it) } }
+
+    private fun readAny(name: String): ByteArray? =
+        readEn(name) ?: readFirst(jpArchives, name) ?: readFirst(cnArchives, name)
 
     /** All scene names (entries with both `.txt` and `.bnr`), sorted. */
     val sceneNames: List<String> by lazy {
         val names = LinkedHashSet<String>()
-        for (a in jpArchives + cnArchives) {
-            val files = a.files.map { it.name }
+        val lists = listOfNotNull(en?.filesIn("script")?.map { it.name }) + (jpArchives + cnArchives).map { a -> a.files.map { it.name } }
+        for (files in lists) {
             val bnr = files.filter { it.lowercase().endsWith(".bnr") }.map { it.dropLast(4) }.toSet()
             files.filter { it.lowercase().endsWith(".txt") }.map { it.dropLast(4) }.filter { it in bnr }.forEach(names::add)
         }
@@ -72,9 +81,12 @@ class ScenarioStore(private val assets: Wa2Assets) {
         cache[name.lowercase()]?.let { return it }
         val bnr = readAny("$name.bnr") ?: return null
         val prog = LscrProgram.parse(name, bnr)
-        val jpTxt = readFirst(jpArchives, "$name.txt") ?: readFirst(cnArchives, "$name.txt") ?: ByteArray(0)
-        val cnTxt = readFirst(cnArchives, "$name.txt")
-        val sc = Scene(name, prog, TokenStream.split(jpTxt), cnTxt?.let { TokenStream.split(it) })
+        // English: the patch re-split long lines, so its `.bnr` and `.txt` only pair with each other.
+        // The English stream takes the primary ("jp") slot and there is no secondary column.
+        val enTxt = readEn("$name.txt")
+        val jpTxt = enTxt ?: readFirst(jpArchives, "$name.txt") ?: readFirst(cnArchives, "$name.txt") ?: ByteArray(0)
+        val cnTxt = if (en != null) null else readFirst(cnArchives, "$name.txt")
+        val sc = Scene(name, prog, TokenStream.split(jpTxt, english = enTxt != null), cnTxt?.let { TokenStream.split(it) })
         cache[name.lowercase()] = sc
         return sc
     }

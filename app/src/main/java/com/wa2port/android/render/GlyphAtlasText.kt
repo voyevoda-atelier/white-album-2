@@ -8,7 +8,6 @@ import android.graphics.RectF
 import android.graphics.Typeface
 import android.util.Log
 import com.wa2port.core.archive.Wa2Assets
-import com.wa2port.core.image.IndexedImage
 import com.wa2port.core.image.TgaDecoder
 import com.wa2port.core.text.BilingualTextDecoder
 import com.wa2port.core.text.MessageLayout
@@ -435,8 +434,12 @@ class GlyphAtlasText(
             Log.w(TAG, "$dir/$BODY_ATLAS missing; using system font")
             null
         } else {
-            val body = alphaBitmap(TgaDecoder.decodeIndexed(bodyBytes))
-            val outline = assets.read(dir, OUTLINE_ATLAS)?.let { alphaBitmap(TgaDecoder.decodeIndexed(it)) }
+            // Stock atlases are 8-bpp with a separate outline file; the English patch atlas is
+            // 32-bpp with the drop shadow baked into the body file (its outline file is blank).
+            val planes = TgaDecoder.decodeGlyphPlanes(bodyBytes)
+            val body = alphaBitmap(planes.width, planes.height, planes.body)
+            val outline = planes.outlinePlane(assets.read(dir, OUTLINE_ATLAS)?.let { TgaDecoder.decodeGlyphPlanes(it) })
+                ?.let { alphaBitmap(planes.width, planes.height, it) }
             Atlas(body, outline, body.width / Wa2FontMap.CELLS_PER_ROW)
         }
     } catch (e: Exception) {
@@ -490,12 +493,9 @@ class GlyphAtlasText(
 
         private fun isWordChar(c: Int) = c in 0x30..0x39 || c in 0x41..0x5A || c in 0x61..0x7A
 
-        /** Converts an 8-bpp atlas to `ALPHA_8` using the palette alpha as coverage (atlas colours are white). */
-        private fun alphaBitmap(img: IndexedImage): Bitmap {
-            val lut = ByteArray(256) { (img.palette[it] ushr 24).toByte() }
-            val src = img.indices
-            val a = ByteArray(src.size)
-            for (i in src.indices) a[i] = lut[src[i].toInt() and 0xFF]
+        /** Wraps an 8-bit coverage plane ([width]×[height], row-major) as an `ALPHA_8` bitmap. */
+        private fun alphaBitmap(width: Int, height: Int, a: ByteArray): Bitmap {
+            val img = object { val width = width; val height = height }
             val bmp = Bitmap.createBitmap(img.width, img.height, Bitmap.Config.ALPHA_8)
             if (bmp.rowBytes == img.width) {
                 bmp.copyPixelsFromBuffer(ByteBuffer.wrap(a))

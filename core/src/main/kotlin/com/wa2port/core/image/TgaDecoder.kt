@@ -121,6 +121,57 @@ object TgaDecoder {
         return IndexedImage(h.width, h.height, rows, palette)
     }
 
+    /**
+     * Decodes a glyph atlas into 8-bit coverage planes without expanding it to ARGB.
+     *
+     * * 8-bpp colour-mapped atlases (stock `fnt.pak` / `fon.pak`): [GlyphPlanes.body] is the palette
+     *   alpha; the outline lives in a separate file, so [GlyphPlanes.shadow] is null.
+     * * 32-bpp true-colour atlases (Todokanai `en.pak`): each cell is a white glyph with a dark
+     *   (`0x44` grey) drop shadow baked in. The shadow plane is the pixel alpha (glyph + shadow) and
+     *   the body plane is alpha scaled by how white the pixel is, so drawing the shadow plane in the
+     *   outline colour and the body plane in the text colour reproduces the cell at any tint.
+     */
+    fun decodeGlyphPlanes(data: ByteArray): GlyphPlanes {
+        val h = header(data)
+        if (h.baseType == 1 || h.baseType == 3) {
+            val img = decodeIndexed(data)
+            val lut = ByteArray(256) { (img.palette[it] ushr 24).toByte() }
+            val src = img.indices
+            val a = ByteArray(src.size)
+            for (i in src.indices) a[i] = lut[src[i].toInt() and 0xFF]
+            return GlyphPlanes(img.width, img.height, a, null)
+        }
+        require(h.baseType == 2 && h.bpp == 32) { "unsupported glyph atlas (type ${h.imageType}, ${h.bpp} bpp)" }
+        var pos = 18 + h.idLength
+        if (h.colorMapType == 1) pos += h.cmLength * ((h.cmBpp + 7) / 8)
+        val w = h.width
+        val ht = h.height
+        val n = w * ht
+        val raw: ByteArray
+        val base: Int
+        if (h.isRle) { raw = unRle(data, pos, n, 4); base = 0 } else { raw = data; base = pos }
+        require(base + n.toLong() * 4 <= raw.size) { "truncated glyph atlas" }
+        val body = ByteArray(n)
+        val shadow = ByteArray(n)
+        for (y in 0 until ht) {
+            val srcRow = base + (if (h.topDown) y else ht - 1 - y) * w * 4
+            val dstRow = y * w
+            for (x in 0 until w) {
+                val o = srcRow + x * 4
+                val a = raw[o + 3].toInt() and 0xFF
+                if (a == 0) continue
+                val g = raw[o + 1].toInt() and 0xFF
+                val white = ((g - SHADOW_GREY).coerceAtLeast(0) * 255) / (255 - SHADOW_GREY)
+                shadow[dstRow + x] = a.toByte()
+                body[dstRow + x] = (a * white / 255).toByte()
+            }
+        }
+        return GlyphPlanes(w, ht, body, shadow)
+    }
+
+    /** Grey level of the baked drop shadow in true-colour glyph atlases. */
+    private const val SHADOW_GREY = 0x44
+
     private fun readColor(b: ByteArray, i: Int, bpp: Int): Int {
         if (i < 0 || i + (bpp + 7) / 8 > b.size) return 0
         return when (bpp) {
@@ -185,4 +236,21 @@ class IndexedImage(val width: Int, val height: Int, val indices: ByteArray, val 
 
     /** Grey level (red channel of the palette entry) at ([x], [y]). */
     fun level(x: Int, y: Int): Int = (palette[index(x, y)] ushr 16) and 0xFF
+}
+
+/** 8-bit coverage planes of a glyph atlas (row-major, top-down). See [TgaDecoder.decodeGlyphPlanes]. */
+class GlyphPlanes(val width: Int, val height: Int, val body: ByteArray, val shadow: ByteArray?) {
+    /**
+     * Outline coverage to draw under [body]: the separate outline atlas [outlineFile] (when present)
+     * merged with the baked [shadow] (per-pixel maximum). The English atlas bakes shadows only into
+     * its redrawn ASCII cells and keeps the kanji outlines in the outline file, so both are needed.
+     */
+    fun outlinePlane(outlineFile: GlyphPlanes?): ByteArray? {
+        val other = outlineFile?.takeIf { it.width == width && it.height == height }?.let { it.shadow ?: it.body }
+        val own = shadow ?: return other
+        if (other == null) return own
+        val out = own.copyOf()
+        for (i in out.indices) if ((other[i].toInt() and 0xFF) > (out[i].toInt() and 0xFF)) out[i] = other[i]
+        return out
+    }
 }

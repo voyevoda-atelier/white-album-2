@@ -273,7 +273,8 @@ class AdvPillsTest {
 
         /** Every distinct (JP, CN) speaker-name pair of every message line (script.pak + ck-gal.pak). */
         val speakers: List<Pair<RichText?, RichText?>> by lazy {
-            val assets = Wa2Assets(root)
+            // Upstream thresholds are for the JP / CN speaker names; English names are longer (see EnglishPatchTest).
+            val assets = Wa2Assets(root).also { it.english = false }
             val store = ScenarioStore(assets)
             val seen = HashSet<Pair<String, Int>>()
             val byText = LinkedHashMap<Pair<List<Int>, List<Int>>, Pair<RichText?, RichText?>>()

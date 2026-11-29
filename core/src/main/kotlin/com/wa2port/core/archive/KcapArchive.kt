@@ -49,6 +49,8 @@ data class KcapEntry(
     val fileTime: Long,
     val offset: Long,
     val size: Int,
+    /** Lower-case name of the directory marker row this file follows (`en.pak`: bak/fnt/grp/script), or "". */
+    val dir: String = "",
 ) {
     /** `0xCCCCCCCC` (and anything other than 0/1) marks directory / junk index rows. */
     val isFile: Boolean get() = flag == 0 || flag == 1
@@ -69,6 +71,7 @@ class KcapArchive(val file: File) : Closeable {
     private val pf = PositionalFile(file)
     val entries: List<KcapEntry>
     private val byName: Map<String, KcapEntry>
+    private val byDirName: Map<String, KcapEntry>
 
     init {
         val head = pf.readLe(0, 16)
@@ -81,6 +84,7 @@ class KcapArchive(val file: File) : Closeable {
         val idx = pf.readLe(16, count * ENTRY_SIZE)
         val list = ArrayList<KcapEntry>(count)
         val nameBuf = ByteArray(24)
+        var dir = ""
         repeat(count) {
             val flag = idx.int
             idx.get(nameBuf)
@@ -89,11 +93,24 @@ class KcapArchive(val file: File) : Closeable {
             val ft = idx.long
             val off = idx.int.toLong() and 0xFFFFFFFFL
             val size = idx.int
-            list += KcapEntry(flag, name, ft, off, size)
+            // Rows whose flag is neither 0 nor 1 (0xCCCCCCCC in the Todokanai `en.pak`) are directory
+            // markers: the files that follow belong to that directory until the next marker.
+            if (flag != 0 && flag != 1) dir = name.lowercase()
+            list += KcapEntry(flag, name, ft, off, size, dir)
         }
         entries = list
         byName = list.filter { it.isFile }.associateBy { it.name.lowercase() }
+        byDirName = list.filter { it.isFile && it.dir.isNotEmpty() }.associateBy { it.dir + "/" + it.name.lowercase() }
     }
+
+    /** Directory names declared by marker rows (empty for ordinary flat archives). */
+    val dirs: Set<String> get() = entries.filter { !it.isFile }.map { it.name.lowercase() }.toSet()
+
+    /** Finds [name] inside the marker directory [dir] (overlay archives such as `en.pak`). */
+    fun findIn(dir: String, name: String): KcapEntry? = byDirName[dir.lowercase() + "/" + name.lowercase()]
+
+    /** Files that belong to the marker directory [dir]. */
+    fun filesIn(dir: String): List<KcapEntry> = entries.filter { it.isFile && it.dir == dir.lowercase() }
 
     val files: List<KcapEntry> get() = entries.filter { it.isFile }
 

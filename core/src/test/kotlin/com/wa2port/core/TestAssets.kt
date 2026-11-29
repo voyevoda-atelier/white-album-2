@@ -16,7 +16,8 @@ object TestAssets {
 
     val available: Boolean get() = File(root, "script.pak").isFile || File(root, "ck-gal.pak").isFile
 
-    val assets: Wa2Assets by lazy { Wa2Assets(root) }
+    /** Stock JP/CN view of the install: the upstream corpus tests assert Japanese text. */
+    val assets: Wa2Assets by lazy { Wa2Assets(root).also { it.english = false } }
 
     fun require(): Wa2Assets {
         assumeTrue(available, "WA2 resources not found at $root")

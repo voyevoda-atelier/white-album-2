@@ -1,7 +1,7 @@
 # Changes
 
 Five code commits on top of upstream wa2port `48ea134` (v1.4.15, 7 November
-2026), then the install tool. Each chapter gives the symptom, the cause that
+2026), and the install tool. Each chapter gives the symptom, the cause that
 was found, the fix, the files it touches, the commit in this repository and
 how it was checked. "The phone" is a foldable Android phone (Android 17,
 arm64, 2448×1848 inner display); "the emulator" is an Android 14 arm64
@@ -141,7 +141,7 @@ Commit `ca3f2b6`.
 Commit `e3b1312`.
 
 - **Symptom**: passages that have sound but no message text (roll calls,
-  radio, background conversations) showed nothing in English, and some of
+  radio, songs) showed nothing in English, and some of
   their voices were not heard at all.
 - **Cause**: the patch ships those subtitles as a separate file,
   `todokanai/subtitles`, which a `d3d9.dll` draws over the game on PC;

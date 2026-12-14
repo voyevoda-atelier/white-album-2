@@ -8,8 +8,10 @@ the upstream project, wa2port, and is mostly written in Chinese
 (`docs/WA2_LSCR_Spec.md` is in English).
 
 The project is an unofficial fan project. The repository contains no file of
-the game or of the English patch: every page assumes you have your own copy
-of the game, with the Todokanai English patch applied to it.
+the game or of the English patch, apart from the launcher icon inherited
+from upstream ([decisions](decisions.md#launcher-icon-kept-from-upstream)):
+every page assumes you have your own copy of the game, with the Todokanai
+English patch applied to it.
 
 ## Why
 
@@ -17,11 +19,11 @@ WHITE ALBUM 2 ([VNDB v7771](https://vndb.org/v7771)) is a visual novel by
 Leaf / AQUAPLUS, released in Japanese for Windows in two parts, *Introductory
 Chapter* (2010) and *Closing Chapter* (2011), later adapted for PlayStation 3
 and PlayStation Vita, and re-released on PC as *WHITE ALBUM2 EXTENDED
-EDITION* (2018). VNDB lists no official English release; English readers
-play it with the fan translation by Todokanai TL (its release covering the
-whole game, Coda included, is dated 2021 on VNDB), which patches the Windows
-edition. That leaves a long, text-heavy game readable in
-English only on a Windows PC.
+EDITION* (2018). VNDB lists no official English release; the complete fan
+translation is the one by Todokanai TL (its release covering the whole
+game, Coda included, is dated 2021 on VNDB), which patches the Windows
+edition. This port reads that patch, so that a long, text-heavy game can be
+read in English on a phone.
 
 The phone is, for the author, the best format for reading a visual novel.
 wa2port already ran the game's Japanese PC files on Android, so the shortest
@@ -103,8 +105,9 @@ What this port found out about the files of the Todokanai English patch:
 
 The port was done in November 2026 as a personal hobby project. Its author
 chose what to port, provided the game and made the decisions recorded in
-[decisions](decisions.md); the checks listed in these pages were made on the
-author's phone. An AI assistant did much of the investigation and wrote most
+[decisions](decisions.md); the checks on a device listed in these pages were
+made on the author's phone (the copy of the game data was first worked out
+on an emulator). An AI assistant did much of the investigation and wrote most
 of the changes, the tool and the documentation, under the author's direction. The changes were
 made on 12 and 13 November 2026; the first build was tried on an Android 14
 emulator, then installed on the phone on 12 November. They were committed

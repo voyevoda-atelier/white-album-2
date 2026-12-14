@@ -198,11 +198,13 @@ on request.
 - WHITE ALBUM 2 is a work of Leaf / AQUAPLUS. WHITE ALBUM 2 and its logo are
   trademarks of their owners; they are named here only to identify the game
   this port runs. The PC editions are for adults; this repository contains
-  no game content.
+  no adult content, and nothing of the game apart from the launcher icon
+  and the quotations named at the top of this page.
 - This is a personal hobby project. Its author chose what to port, provided
   the game and made the decisions recorded in
-  [`docs/port/decisions.md`](docs/port/decisions.md); the checks listed in
-  these pages were made on the author's phone. An AI assistant did much of
+  [`docs/port/decisions.md`](docs/port/decisions.md); the checks on a device
+  listed in these pages were made on the author's phone (the copy of the
+  game data was first worked out on an emulator). An AI assistant did much of
   the investigation and wrote most of the changes, the tool and the
   documentation, under the author's direction.
 

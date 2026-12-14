@@ -12,7 +12,7 @@
 # Usage: app/src/main/cpp/build_ffmpeg.sh [abi...]      (default: arm64-v8a x86_64)
 # Env:   ANDROID_NDK_HOME (default ~/Android/Sdk/ndk/27.0.12077973)
 #        WA2_FFMPEG_CACHE (default ~/.cache/wa2port-ffmpeg; tarball + build trees live here)
-#        JOBS             (default nproc)
+#        JOBS             (default: the number of CPU cores)
 #
 # The source tarball and build trees stay outside the repository. Note that the repository's
 # .gitignore ignores *.so, so the prebuilt libraries must be added with `git add -f`.

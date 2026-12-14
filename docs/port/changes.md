@@ -178,7 +178,7 @@ Commit `e3b1312`.
 
 ## Install tool
 
-Commit `8e01650`.
+Commit `7d8331c`.
 
 - **Symptom**: copying about 8 GB of game files into the app's folder by hand
   is slow to get right: files pushed by `adb` into `Android/data/…` belong to
@@ -199,7 +199,7 @@ Commit `8e01650`.
 
 ## Neutral text preview
 
-Commit `639072a`.
+Commit `3949435`.
 
 - **Symptom**: the preview in the text settings showed a character's name
   and a line written in the style of the game's script.

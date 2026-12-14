@@ -460,9 +460,9 @@ private fun PortraitFontPreviewCard(percent: Int, lang: DisplayLang) {
     }
 }
 
-private const val PREVIEW_NAME = "Setsuna"
-private const val PREVIEW_CN = "\"...Ah, it's snowing. This winter is going to be a cold one too, isn't it.\""
-private const val PREVIEW_JP = "\"...Ah, it's snowing. This winter is going to be a cold one too, isn't it.\""
+private const val PREVIEW_NAME = "Name"
+private const val PREVIEW_CN = "\"This is how a line of dialogue looks with these settings.\""
+private const val PREVIEW_JP = "\"This is how a line of dialogue looks with these settings.\""
 
 @Composable
 internal fun OptionRow(label: String, content: @Composable () -> Unit) {

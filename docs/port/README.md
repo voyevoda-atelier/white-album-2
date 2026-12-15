@@ -29,9 +29,7 @@ The phone is, for the author, the best format for reading a visual novel.
 wa2port already ran the game's Japanese PC files on Android, so the shortest
 path was to teach it the English patch.
 
-The author has been a full-stack developer for about ten years and has very little
-free time; working with an AI assistant is what makes hobby ports like this
-one possible. Everything is published so that others can use it and build on
+Everything is published so that others can use it and build on
 it: issues and pull requests are welcome.
 
 ## Scope
@@ -107,8 +105,7 @@ The port was done in November 2026 as a personal hobby project. Its author
 chose what to port, provided the game and made the decisions recorded in
 [decisions](decisions.md); the checks on a device listed in these pages were
 made on the author's phone (the copy of the game data was first worked out
-on an emulator). An AI assistant did much of the investigation and wrote most
-of the changes, the tool and the documentation, under the author's direction. The changes were
+on an emulator). The changes were
 made on 12 and 13 November 2026; the first build was tried on an Android 14
 emulator, then installed on the phone on 12 November. They were committed
 in this form on 29 November 2026. The

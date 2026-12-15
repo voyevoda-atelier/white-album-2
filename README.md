@@ -204,9 +204,8 @@ on request.
   the game and made the decisions recorded in
   [`docs/port/decisions.md`](docs/port/decisions.md); the checks on a device
   listed in these pages were made on the author's phone (the copy of the
-  game data was first worked out on an emulator). An AI assistant did much of
-  the investigation and wrote most of the changes, the tool and the
-  documentation, under the author's direction.
+  game data was first worked out on an emulator). 
+  [About the author](https://voyevoda-atelier.github.io/blog/behind-the-atelier/).
 
 ## Upstream documentation
 

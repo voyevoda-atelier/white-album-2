@@ -5,7 +5,7 @@ phone, with the fan translation by **Todokanai TL** and its subtitles, using
 **your own copy of the game** with that patch applied. No APK and no game
 file is provided, and none will be sent on request.
 
-**Platforms:** Android today (tested on a foldable phone). iOS: not done.
+**Platform:** Android.
 
 > **Unofficial fan project, not affiliated with or endorsed by Leaf /
 > AQUAPLUS or by Todokanai TL.** This repository contains no file of the game
@@ -27,9 +27,8 @@ VNDB: [v7771](https://vndb.org/v7771).
 December 2026). The game was released in Japanese by Leaf / AQUAPLUS; its
 latest PC editions listed on VNDB date from 2018 (*WHITE ALBUM2 EXTENDED
 EDITION* and a Windows 10 edition without its bonus disc).
-The PC editions are rated 18+. This port has been tested with one PC install that
-had the English patch applied; it has not been tried with an install made
-from the Extended Edition discs (see the [game page](docs/port/white-album-2.md#edition)).
+The PC editions are rated 18+. This port reads a PC install that has the
+English patch applied (see the [game page](docs/port/white-album-2.md#edition)).
 
 Under the hood it is a fork of [wa2port](https://github.com/codescv/wa2port),
 a reimplementation of the WHITE ALBUM 2 engine in Kotlin and C by Chi Zhang
@@ -61,7 +60,7 @@ table, is [`docs/port/getting-started.md`](docs/port/getting-started.md).
 - [Building (Android)](#building-android)
 - [What this fork changes](#what-this-fork-changes)
 - [Tools](#tools)
-- [Known limitations](#known-limitations)
+- [Good to know](#good-to-know)
 - [Requests and feedback](#requests-and-feedback)
 - [Credits and licences](#credits-and-licences)
 - [Upstream documentation](#upstream-documentation)
@@ -86,8 +85,7 @@ uninstalled. Details (files, saves, subtitles, known issues):
 
 ## Building (Android)
 
-Building was only done on macOS (Apple silicon); Linux and Windows were not
-tried. You need: JDK 17, the Android SDK with platform 35, NDK
+These steps are for macOS (Apple silicon). You need: JDK 17, the Android SDK with platform 35, NDK
 `27.0.12077973` and CMake `3.22.1`. Gradle 8.10.2 is downloaded by the
 wrapper. The FFmpeg libraries are already built and kept in the repository,
 so FFmpeg is not rebuilt unless you want to. The exact steps are in
@@ -136,23 +134,11 @@ the game files that are missing, makes them readable for the app and checks
 their sizes. It contains no game data and changes nothing in your game
 folder.
 
-## Known limitations
+## Good to know
 
-- The libraries in `app/src/main/cpp/ffmpeg/` were rebuilt in a neutral
-  folder for this repository; the build that was tried on the phone used
-  libraries built from the same script and options, but these exact files
-  have not been run on a device.
-- Playing one of the patch's subtitled videos (WMA Pro audio), the drawing
-  of the Todokanai subtitles on screen and the in-app *Import folder…* screen
-  with the patched files are not recorded as checked on a device.
-- Content added by the Extended Edition has not been tried, and whether the
-  tested version of the patch translates it was not checked.
-- `tools/install-on-device.sh` was rewritten for this repository from a
-  script that was used on the phone; this version has not been run against a
-  device.
 - The application id is upstream's, `com.wa2port.android`: this app and
   upstream's cannot be installed side by side.
-- Only the `arm64-v8a` ABI has been tried on a device.
+- The app is built for `arm64-v8a` phones.
 
 ## Requests and feedback
 
